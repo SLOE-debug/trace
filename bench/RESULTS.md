@@ -1,6 +1,6 @@
 # 1,000 行倒序时，时间花在哪里
 
-[交互报告](http://127.0.0.1:4173/bench/report/) · [本机跑分](http://127.0.0.1:4173/bench/) · [采集和离线复核](../tests/chromium/README.md) · [报告数据](report/data.json)
+[交互报告](./report/) · [本机跑分](./) · [采集和离线复核](../tests/chromium/README.md) · [报告数据](report/data.json)
 
 > 此处保留列表重排专项版本的数据和当时的文件划分。单文件内核、独立历史和新增插件的复测见[实战版验收](../docs/verification.md)。
 
@@ -118,7 +118,7 @@
 
 ## 适用范围和清理
 
-[默认工作台](http://127.0.0.1:4173/)保留完整顺序和节点身份。屏外行不进入布局。[按需挂载工作台](http://127.0.0.1:4173/?virtual)只为窗口附近的数据创建节点。两者共用独立的[视口插件](../plugins/row-window.js)，固定行高 48 像素，通过表体上下内边距保留滚动高度。设计参照 [web.dev 的窗口化说明](https://web.dev/articles/virtualize-long-lists-react-window)与 [HyperList](https://github.com/tbranyen/hyperlist) 的小型实现，站点没有引入这些库。
+[默认工作台](../)保留完整顺序和节点身份。屏外行不进入布局。[按需挂载工作台](../?virtual)只为窗口附近的数据创建节点。两者共用独立的[视口插件](../plugins/row-window.js)，固定行高 48 像素，通过表体上下内边距保留滚动高度。设计参照 [web.dev 的窗口化说明](https://web.dev/articles/virtualize-long-lists-react-window)与 [HyperList](https://github.com/tbranyen/hyperlist) 的小型实现，站点没有引入这些库。
 
 保留原生表格标签和显式角色，使用 [aria-rowindex](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-rowindex) 和总行数表达包含表头的逻辑位置。屏外数据无法全部通过浏览器页内查找、跨行复制或连续的辅助技术浏览访问。左侧搜索会检索全部数据。需要浏览器原生全表布局时，可以在应用入口省略视口插件。
 
@@ -136,4 +136,4 @@ Chrome 159 中全量和按需各挂载 6 次，交替测试。每轮执行 4 组
 
 - [体积脚本](../tests/size.mjs)对入口和全部内核文件分别用 Terser 5.51.4 做模块压缩，再用 gzip 级别 9 压缩并相加。合计 **4,094 / 4,096 B**。未达到 3.6 至 3.8 KiB 的期望区间。页面直接使用可读源码，没有构建步骤。
 - 4 个下拉框固定高度，关闭系统外观和原生箭头，只保留一个 SVG 箭头，外框裁掉溢出。旧版的小黑三角在这里没有稳定复现。新版本用两个浏览器、设备像素比 1、1.25、2 共抓取 24 个控件局部图，底边下方 8 像素区域未发现多余黑色三角。
-- [自检页](http://127.0.0.1:4173/tests/)能检查焦点、事件释放、随机重排、滚动跳转、数据正确性与布局。更早的 Node 模拟 DOM 记录保留在证据包原版快照的 `original/bench/RESULTS.md` 中，未纳入浏览器数据。
+- [自检页](../tests/)能检查焦点、事件释放、随机重排、滚动跳转、数据正确性与布局。更早的 Node 模拟 DOM 记录保留在证据包原版快照的 `original/bench/RESULTS.md` 中，未纳入浏览器数据。

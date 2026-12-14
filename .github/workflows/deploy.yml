@@ -28,6 +28,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Copy the static site
         run: node tools/export.mjs
+      - name: Check static references under a subpath
+        run: node tools/check-site.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

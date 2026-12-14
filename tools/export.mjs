@@ -5,10 +5,13 @@ import { fileURLToPath } from 'node:url'
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)))
 const output = join(root, 'dist')
-const types = new Set(['.css', '.js', '.html', '.json', '.md', '.svg', '.txt', '.ts'])
+const types = new Set(['.css', '.js', '.mjs', '.html', '.json', '.md', '.svg', '.txt', '.ts'])
 const entries = [
   'index.html', 'main.js', 'llms.txt', 'pulse.svg', 'trace.js', 'trace.d.ts',
-  'trace-inspector.js', 'trace-inspector.d.ts', 'app', 'styles', 'plugins', 'bench', 'lab', 'play'
+  'trace-inspector.js', 'trace-inspector.d.ts', 'app', 'styles', 'plugins', 'bench', 'lab', 'play',
+  // References in bench/RESULTS.md and docs/verification.md.
+  'docs/verification.md', 'tests/size.mjs', 'tests/chromium/README.md',
+  'tests/chromium/ab.mjs', 'tests/chromium/browser.mjs', 'tests/chromium/timing.mjs'
 ]
 const temp = await mkdtemp(join(root, '.site-'))
 for (const file of entries) {
@@ -18,7 +21,7 @@ for (const file of entries) {
       !dest.slice(temp.length).split(/[\\/]/).some(part => part.startsWith('.'))
   })
 }
-await mkdir(join(temp, 'tests'))
+await mkdir(join(temp, 'tests'), { recursive: true })
 for (const file of await readdir(join(root, 'tests'))) {
   if (file === 'index.html' || file.endsWith('.js') && file !== 'types.js') {
     await cp(join(root, 'tests', file), join(temp, 'tests', file))
