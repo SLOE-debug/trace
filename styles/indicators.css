@@ -1,0 +1,86 @@
+/* The table keeps its labels as real text. Its decorative marks use no extra nodes. */
+.avatar, .person::before {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--pending);
+  background: var(--pending-bg);
+  font-size: 11px;
+  font-weight: 500;
+}
+.person::before { content: attr(data-initial) / "" }
+.avatar[data-shade="0"], .person[data-shade="0"]::before { background: var(--selection); color: var(--working) }
+.avatar[data-shade="2"], .person[data-shade="2"]::before { background: var(--done-bg); color: var(--done) }
+.avatar[data-shade="3"], .person[data-shade="3"]::before { color: var(--ink) }
+
+[data-state="待处理"] { --tone: var(--pending); --tint: var(--pending-bg) }
+[data-state="进行中"] { --tone: var(--working); --tint: var(--selection) }
+[data-state="已完成"] { --tone: var(--done); --tint: var(--done-bg) }
+.chip::before { content: ""; box-sizing: border-box; flex: none }
+.state-dot, .state::before {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tone);
+  flex-shrink: 0;
+  color: var(--tone);
+}
+.state::before { width: 12px; height: 12px }
+.state[data-state="待处理"]::before, .state-dot[data-state="待处理"] { border-style: dashed }
+.state[data-state="进行中"]::after, .state-dot[data-state="进行中"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 1px 50%;
+  border-radius: 0 6px 6px 0;
+  background: currentColor;
+}
+.state[data-state="进行中"]::after { inset: 8px auto 8px 14px; width: 4px }
+.state[data-state="已完成"]::after, .state-dot[data-state="已完成"]::before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  top: 12%;
+  left: 32%;
+  transform: rotate(45deg);
+}
+.state[data-state="已完成"]::after { top: 8px; left: 12px }
+
+[data-level="低"], [data-level="中"] { --right-bar: var(--line) }
+[data-level="低"] { --middle-bar: var(--line) }
+[data-level="高"] { --bar: var(--ink) }
+.bars, .priority::before {
+  width: 12px;
+  height: 12px;
+  position: relative;
+  display: inline-block;
+  color: var(--bar, var(--sub));
+  /* Three solid bars, drawn in one box without clipping or extra elements. */
+  background:
+    linear-gradient(currentColor 0 0) left bottom / 3px 4px no-repeat,
+    linear-gradient(var(--middle-bar, currentColor) 0 0) center bottom / 3px 8px no-repeat,
+    linear-gradient(var(--right-bar, currentColor) 0 0) right bottom / 3px 12px no-repeat;
+}
+.priority[data-level="紧急"]::before, .bars[data-level="紧急"] {
+  background: var(--urgent);
+  border-radius: 3px;
+}
+.priority[data-level="紧急"]::after, .bars[data-level="紧急"]::before {
+  content: "!" / "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  color: var(--paper);
+  font: normal 700 10px/12px sans-serif;
+  background: transparent;
+  text-align: center;
+}
+.priority[data-level="紧急"]::after { position: absolute; top: 6px; left: 8px }

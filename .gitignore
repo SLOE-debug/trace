@@ -1,0 +1,23 @@
+# Local tooling and measurements
+node_modules/
+coverage/
+dist/
+.site-*/
+out/
+results/
+.wrangler/
+.dev.vars*
+.env
+.env.*
+*.log
+*.zip
+*.tar.gz
+*.pem
+*.key
+*.local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

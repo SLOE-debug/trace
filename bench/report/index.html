@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>浏览器实测报告 · PulseBoard</title>
+  <link rel="icon" href="../../pulse.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="../../"><img src="../../pulse.svg" alt="" width="28" height="28">PulseBoard</a>
+      <span>浏览器实测报告</span>
+      <a class="button" href="../">运行本机测试</a>
+    </nav>
+  </header>
+  <main>
+    <div class="title">
+      <div>
+        <h1>1,000 行排序，多久能看到结果？</h1>
+        <p><time id="date"></time> 采集 · 列表重排专项版本 · Windows · 1440 × 900 · 默认 CPU 速度</p>
+      </div>
+      <div class="segmented" id="browser" role="group" aria-label="浏览器版本">
+        <button aria-pressed="true">Chrome 159</button><button aria-pressed="false">Chromium 156</button>
+      </div>
+    </div>
+
+    <section>
+      <div class="bar">
+        <h2>工作台排序</h2>
+        <div class="tools">
+          <div class="segmented" id="rendering" role="group" aria-label="工作台挂载方式">
+            <button aria-pressed="true">全量挂载</button><button aria-pressed="false">按需挂载</button>
+          </div>
+          <div class="segmented" id="timing" role="group" aria-label="计时终点">
+            <button aria-pressed="true">浏览器呈现</button><button aria-pressed="false">绘制完成</button>
+          </div>
+        </div>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div>中位数<strong id="median"></strong></div>
+        <div>P95 耗时<strong id="p95"></strong></div>
+        <div>30 ms 以内<strong id="budget"></strong></div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>操作</th><th id="series"></th><th>写入完成</th><th>绘制完成</th><th>实际呈现</th><th id="tail"></th>
+          </tr></thead>
+          <tbody id="phases"></tbody>
+        </table>
+      </div>
+      <p class="note" id="summary"></p>
+    </section>
+
+    <section>
+      <div class="bar">
+        <h2>改动前后 · 全量倒序</h2>
+        <span id="paired-version"></span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>页面</th><th>写入完成</th><th>布局耗时</th><th>绘制完成</th><th>实际呈现</th><th>呈现 P95</th>
+          </tr></thead>
+          <tbody id="paired"></tbody>
+        </table>
+      </div>
+      <p class="note" id="paired-note"></p>
+    </section>
+
+    <section>
+      <div class="bar">
+        <h2>同机对照 · 写入耗时</h2>
+        <div class="segmented" id="mode" role="group" aria-label="列表复用方式">
+          <button aria-pressed="true">按编号</button><button aria-pressed="false">按位置</button>
+          <button aria-pressed="false">按需挂载</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>列表操作 · ms</th><th>Trace</th><th>SolidJS 1.9.21</th><th>SolidJS 2.0.5</th></tr></thead>
+          <tbody id="compare"></tbody>
+        </table>
+      </div>
+      <p class="note" id="method"></p>
+    </section>
+
+    <section>
+      <div class="bar"><h2>选中一行 · 单次切换耗时</h2></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>已挂载行数 · 耗时为微秒</th><th>Trace</th><th>SolidJS 1.9.21</th><th>SolidJS 2.0.5</th></tr></thead>
+          <tbody id="selection"></tbody>
+        </table>
+      </div>
+      <p class="note">三套实现共用相同的已挂载节点。每组切换 20 次，每次都刷新微任务。取 90 组单次均值的中位数。1 毫秒等于 1,000 微秒。</p>
+    </section>
+
+    <section>
+      <div class="bar"><h2>工作台内存与清理</h2></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>阶段</th><th>挂载行数</th><th>活跃订阅</th><th>事件监听</th><th>整页 JS 堆 · MiB</th></tr></thead>
+          <tbody id="memory"></tbody>
+        </table>
+      </div>
+      <p class="note">Chrome 159 下交替挂载两种模式各 6 次，采样前请求垃圾回收。表中为各阶段中位数。12 轮卸载后检查的 36 个旧节点均可回收。</p>
+    </section>
+    <footer>
+      <span>本页为已保存的测量记录，切换选项不会启动测试。</span>
+      <a href="./data.json">查看读数</a>
+      <a href="../RESULTS.md">方法与结论</a>
+    </footer>
+  </main>
+  <script type="module" src="./report.js"></script>
+</body>
+</html>

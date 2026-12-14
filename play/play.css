@@ -1,0 +1,114 @@
+html, body { height: 100dvh }
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: min(1680px, 100%);
+  padding: 24px 32px;
+  margin: 0 auto;
+}
+.intro, .examples, .toolbar, h2, .foot { display: flex; align-items: center }
+.intro { justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px }
+h1 { font-size: 24px; line-height: 32px; letter-spacing: -.6px }
+.intro p { margin: 4px 0 0; color: var(--sub) }
+.examples { border: var(--stroke); border-radius: 24px; background: white; padding: 4px; gap: 4px }
+.examples button { border-radius: 20px; padding: 6px 16px; color: var(--sub); font-weight: 500 }
+.examples button:hover { background: var(--page); color: var(--ink) }
+.examples button[aria-pressed="true"] { color: var(--blue); background: var(--selection) }
+.panes { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; flex: 1; min-height: 0 }
+section {
+  background: var(--paper);
+  border: var(--stroke);
+  border-radius: 10px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.toolbar { flex: 0 0 56px; padding: 0 16px; gap: 16px; border-bottom: var(--stroke) }
+h2 { font-size: 14px; gap: 8px; margin-right: auto }
+svg.icon { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
+h2 svg { color: var(--sub) }
+#reset:enabled { color: var(--ink) }
+#reset:enabled:hover { color: var(--blue) }
+.foot { min-height: 36px; border-top: var(--stroke); padding: 0 16px; justify-content: space-between; color: var(--sub); font-size: 12px }
+#caret { font-variant-numeric: tabular-nums }
+.editor { display: flex; flex: 1; min-height: 0 }
+.editor:focus-within { box-shadow: inset 0 0 0 2px var(--blue) }
+#lines, #code {
+  font: 14px/23px var(--fixed);
+  font-variant-ligatures: none;
+  white-space: pre;
+  tab-size: 2;
+  padding: 16px 12px;
+}
+#lines {
+  color: var(--muted);
+  background: #f7f7f850;
+  border-right: var(--stroke);
+  height: 100%;
+  min-width: 52px;
+  text-align: right;
+  margin: 0;
+  overflow: hidden;
+  padding-bottom: 44px;
+  user-select: none;
+}
+#code {
+  flex: 1;
+  height: 100%;
+  resize: none;
+  border-radius: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  caret-color: var(--blue);
+  outline: 0;
+  overflow: auto;
+}
+#status { font-size: 12px; display: flex; align-items: center; gap: 6px; color: var(--sub) }
+#status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted) }
+#status[data-state="ok"]::before { background: var(--done) }
+#status[data-state="error"] { color: var(--urgent) }
+#status[data-state="error"]::before { background: currentColor }
+#surface { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) }
+iframe { border: 0; width: 100%; height: 100%; display: block }
+#error {
+  padding: 16px;
+  border-top: var(--stroke);
+  background: var(--urgent-bg);
+  color: var(--urgent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  max-height: 34%;
+  margin: 0;
+  font: 14px/22px var(--fixed);
+}
+@media (max-width: 1080px) {
+  main { padding: 20px 16px }
+  .examples button { padding-inline: 12px }
+}
+@media (max-width: 920px) {
+  main { padding: 16px }
+  .intro { margin-bottom: 16px; gap: 12px }
+  .panes { grid-template-columns: 1.1fr 1fr }
+  .toolbar, .foot { gap: 8px; padding-inline: 12px }
+}
+@media (max-width: 760px), (max-height: 510px) {
+  html, body { overflow: visible; height: auto }
+  main { width: 100% }
+  .panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(360px, 54dvh) minmax(440px, 60dvh) }
+  .examples { width: 100%; flex-wrap: wrap; border-radius: 14px }
+  .examples button { flex: 1 0 45%; padding: 6px 4px; font-size: 12px }
+  #lines { min-width: 36px; padding-inline: 6px }
+  .foot { font-size: 11px }
+  #copy svg { display: none }
+}
+@media (max-width: 375px) {
+  main { padding: 12px 8px }
+  .toolbar { padding-inline: 8px }
+  h2 svg.icon { display: none }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>游乐场 · Trace</title>
+  <link rel="icon" href="../pulse.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/site.css">
+  <link rel="stylesheet" href="./play.css">
+</head>
+<body>
+  <header class="topbar">
+    <div data-navigation="play"></div>
+    <a href="../llms.txt">llms.txt</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>代码游乐场</h1>
+        <p>修改示例，停顿 200 毫秒后自动运行。</p>
+      </div>
+      <div class="examples" role="group" aria-label="选择示例">
+        <button data-example="start" aria-pressed="true">最小入门</button>
+        <button data-example="list" aria-pressed="false">列表与精准选中</button>
+        <button data-example="svg" aria-pressed="false">动态 SVG 与错误边界</button>
+        <button data-example="optimistic" aria-pressed="false">乐观更新与断网回滚</button>
+      </div>
+    </div>
+    <div class="panes">
+      <section aria-labelledby="code-title">
+        <div class="toolbar">
+          <h2 id="code-title">
+            <svg class="icon" viewBox="0 0 16 16"><path d="m5 4-4 4 4 4m6-8 4 4-4 4M9.5 2l-3 12"/></svg>示例代码
+          </h2>
+          <button class="text-button" id="reset" disabled>重置示例</button>
+          <button class="button" id="copy" disabled>
+            <svg class="icon" viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M10 3V2H2v8h1"/></svg>
+            复制代码
+          </button>
+        </div>
+        <div class="editor">
+          <pre id="lines" aria-hidden="true"></pre>
+          <textarea id="code" aria-label="JavaScript 代码" spellcheck="false" autocomplete="off"
+            autocapitalize="off" wrap="off" disabled></textarea>
+        </div>
+        <div class="foot"><span id="feedback" role="status">Tab 缩进 · Esc 后按 Tab 离开</span>
+          <span id="caret"></span></div>
+      </section>
+      <section class="preview" aria-labelledby="preview-title">
+        <div class="toolbar">
+          <h2 id="preview-title">
+            <svg class="icon" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="10" rx="1.5"/><path d="M5 15h6M8 12v3"/></svg>实时预览
+          </h2>
+          <span id="status" role="status">正在加载</span>
+          <button id="run" class="button primary" disabled title="Ctrl + Enter">
+            <svg class="icon" viewBox="0 0 16 16"><path d="M4 2l9 6-9 6z"/></svg>运行
+          </button>
+        </div>
+        <div id="surface"></div>
+        <pre id="error" role="alert" hidden></pre>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="../app/site-header.js"></script>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>

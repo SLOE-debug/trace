@@ -1,0 +1,64 @@
+html, body { overflow: visible; height: auto }
+body { display: block }
+header { background: var(--paper); border-bottom: var(--stroke) }
+nav, main { width: min(1024px, 100% - 32px); margin: auto }
+nav, .brand, .bar, .title, footer, .segmented { display: flex; align-items: center; gap: 12px }
+nav { height: 56px }
+a { text-decoration: none; color: var(--working) }
+a:hover { text-decoration: underline }
+a.button { color: var(--ink); margin-left: auto; text-decoration: none }
+nav span { padding-left: 12px; border-left: var(--stroke); color: var(--sub) }
+.brand { color: var(--ink); font-weight: 650; font-size: 18px; letter-spacing: -.6px; gap: 8px }
+.brand:hover { text-decoration: none }
+.title, .bar { justify-content: space-between; flex-wrap: wrap }
+.title { padding: 32px 0 24px }
+h1 { font-size: 22px; line-height: 32px; margin-bottom: 4px }
+p, footer { color: var(--sub) }
+section { border: var(--stroke); background: var(--paper); border-radius: 8px; margin-bottom: 16px }
+.bar { padding: 12px 16px; border-bottom: var(--stroke); min-height: 52px }
+.tools { display: flex; gap: 12px; flex-wrap: wrap }
+#paired-version { color: var(--sub); font-size: 12px }
+#paired tr:nth-child(odd) { color: var(--sub) }
+#paired tr:nth-child(even) td:nth-child(5) { font-weight: 600 }
+.segmented { gap: 0; border: var(--stroke); border-radius: 6px; background: var(--paper) }
+.segmented button { height: 30px; font-size: 12px; padding: 0 12px; color: var(--sub); border-radius: 4px }
+.segmented button:hover { background: var(--page); color: var(--ink) }
+.segmented [aria-pressed="true"] { background: var(--selection); color: var(--working); font-weight: 600 }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 16px 0 }
+.stats div { padding: 0 16px; font-size: 12px; color: var(--sub) }
+.stats div + div { border-left: var(--stroke) }
+.stats strong { display: block; margin-top: 4px; line-height: 32px; font-size: 24px; color: var(--ink) }
+.stats small { font-size: 13px; margin-left: 4px; font-weight: 400; color: var(--sub) }
+.scroll { overflow-x: auto }
+table { width: 100%; border-spacing: 0; color: var(--ink); white-space: nowrap }
+td, th { padding: 0 16px; border-bottom: var(--stroke); height: 40px; text-align: right }
+th { font-weight: 500; font-size: 12px; background: var(--page); color: var(--sub); height: 36px }
+td:first-child, th:first-child { text-align: left }
+section:first-of-type th:nth-child(2) { text-align: left }
+section:first-of-type td:nth-child(5) { font-weight: 600 }
+#phases tr:last-child { background: var(--page) }
+.best { color: var(--working); font-weight: 600 }
+.bars { position: relative; display: flex; gap: 1px; align-items: end; min-width: 244px; height: 40px }
+.bars::after { content: ""; position: absolute; top: 60%; width: 100%; border-top: 1px dashed var(--muted); pointer-events: none }
+.bars span.session { margin-left: 6px }
+.bars span { background: var(--blue); opacity: .72; border-radius: 1px; flex: 1; cursor: help }
+.bars span:hover { opacity: 1 }
+.bars .late { background: var(--urgent) }
+#phases td { height: 48px }
+.note { font-size: 12px; padding: 12px 16px }
+footer { flex-wrap: wrap; padding: 4px 0 32px; font-size: 12px }
+footer span { margin-right: auto }
+@media (max-width: 640px) {
+  nav span { display: none }
+  h1 { font-size: 18px }
+  .title { padding: 16px 0 }
+  .tools { gap: 8px }
+  .tools button { padding-inline: 8px }
+  .stats div { padding: 0 8px }
+  .stats strong { font-size: 16px }
+  .stats small { font-size: 11px }
+  td, th { padding: 0 12px }
+  td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper) }
+  th:first-child, #phases tr:last-child td:first-child { background: var(--page) }
+  .bars { min-width: 190px }
+}

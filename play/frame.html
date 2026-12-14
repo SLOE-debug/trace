@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:">
+  <title>Trace 预览</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    window.addEventListener('message', async event => {
+      if (event.source !== parent || !event.ports.length) return
+      const [channel] = event.ports
+      const { code, modules, css } = event.data
+      let failed = false
+      function fail(reason) {
+        failed = true
+        const position = reason?.stack?.match(/blob:[^\s)]+?:(\d+):(\d+)/)
+        const label = position ? `（第 ${position[1]} 行，第 ${position[2]} 列）` : ''
+        channel.postMessage({ error: (String(reason) || '运行失败') + label })
+      }
+      addEventListener('error', event => fail(event.error || event.message))
+      addEventListener('unhandledrejection', event => fail(event.reason))
+
+      // The URLs and all event listeners die with this frame on every rerun.
+      const url = text => URL.createObjectURL(new Blob([text], { type: 'text/javascript' }))
+      try {
+        const style = document.createElement('style')
+        style.textContent = css
+        const map = document.createElement('script')
+        map.type = 'importmap'
+        const imports = {}
+        for (const [name, source] of Object.entries(modules)) imports[name] = url(source)
+        map.textContent = JSON.stringify({ imports })
+        document.head.append(style, map)
+        await import(url(code))
+        if (!failed) channel.postMessage({ ready: true })
+      } catch (error) { fail(error) }
+    }, { once: true })
+  </script>
+</body>
+</html>

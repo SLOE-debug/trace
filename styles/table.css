@@ -1,0 +1,159 @@
+.tickets {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 16px 16px;
+  container: board / inline-size;
+}
+.list-heading {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 4px;
+  height: 60px;
+}
+.count, .filter-tag, .ticket-tag, .detail-id {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sub);
+  display: inline-block;
+  padding: 0 8px;
+  white-space: nowrap;
+  border-radius: 4px;
+  background: var(--pending-bg);
+}
+.count { background: var(--paper); border: var(--stroke); border-radius: 6px }
+.filter-tag { color: var(--urgent); background: var(--urgent-bg) }
+.hint { margin-left: auto; font-size: 12px; color: var(--sub) }
+.table-wrap {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  background: var(--paper);
+  border-radius: 8px;
+  border: var(--stroke);
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scroll-padding: 48px 0 72px;
+}
+
+table {
+  width: 100%;
+  min-width: 592px;
+  --columns: 44px 84px minmax(0, 1fr) 96px 88px 100px 76px;
+  white-space: nowrap;
+}
+th, td {
+  text-align: left;
+  border-bottom: var(--stroke);
+  padding: 0 8px;
+}
+th {
+  background: var(--paper);
+  height: 40px;
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+}
+th button { gap: 4px; height: 28px; border-radius: 4px }
+th button:hover { color: var(--ink) }
+th button svg.icon { width: 12px; height: 12px }
+th[aria-sort]:not([aria-sort="none"]) { color: var(--ink) }
+.check-cell { justify-content: center; padding: 0 4px 0 8px }
+th:last-child, td:last-child { justify-content: flex-end; padding-right: 16px }
+
+tbody tr {
+  --row: var(--paper);
+  height: 48px;
+  background-color: var(--row);
+  cursor: pointer;
+}
+tbody tr:hover { --row: var(--page) }
+tbody tr[data-current], tbody tr[data-marked] { --row: var(--selection) }
+tbody tr[data-current] td:first-child { box-shadow: inset 2px 0 var(--blue) }
+tbody tr[data-flash="a"] { animation: flash-a 300ms ease-out }
+tbody tr[data-flash="b"] { animation: flash-b 300ms ease-out }
+@keyframes flash-a { 0%, 24% { background-color: #DBEAFE } 100% { background-color: var(--row) } }
+@keyframes flash-b { 0%, 24% { background-color: #DBEAFE } 100% { background-color: var(--row) } }
+tbody td { height: 48px }
+/* A changing sort color must not repaint the sticky header for six extra frames. */
+.row-grid button { transition: none }
+.ticket-id { color: var(--sub); font-size: 12px; letter-spacing: .1px }
+.subject, .person { display: flex; min-width: 0; align-items: center; gap: 8px }
+.ticket-title {
+  display: block;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 4px;
+}
+.ticket-title:hover, tr[data-current] .ticket-title { color: var(--working) }
+.ticket-tag {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  background: var(--page);
+  font-size: 11px;
+  padding: 0 4px;
+  line-height: 18px;
+}
+.ticket-tag:empty { display: none }
+.person { font-size: 12px; gap: 8px }
+.estimate { color: var(--ink); font-size: 13px }
+.estimate::after { content: "h"; font-size: 12px; color: var(--sub); margin-left: 4px }
+
+.chip {
+  position: relative;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.chip:hover { outline: 1px solid currentColor }
+.chip:focus-visible { outline: 2px solid var(--blue) }
+.state { color: var(--tone); background: var(--tint) }
+.priority { color: var(--sub); gap: 8px }
+.priority[data-level="高"] { color: var(--ink) }
+.priority[data-level="紧急"] { color: var(--urgent); background: var(--urgent-bg); gap: 4px }
+
+.bulk {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: var(--stroke);
+  background: var(--paper);
+  box-shadow: 0 4px 16px rgb(24 24 27 / 8%);
+}
+.bulk strong { margin-right: 8px; font-size: 12px }
+.table-wrap:has(+ .bulk)::after { content: ""; display: block; height: 68px }
+
+@container board (max-width: 760px) {
+  table { --columns: 36px 76px minmax(0, 1fr) 88px 76px 92px 68px }
+  .ticket-tag { display: none }
+  .person { gap: 4px }
+  .person::before { width: 20px; height: 20px }
+}
+@container board (max-width: 480px) {
+  .hint, .bulk .button .icon { display: none }
+  .bulk { gap: 4px; padding: 4px 8px }
+  .bulk .button { padding: 0 8px; font-size: 12px }
+  .bulk strong { margin-right: 4px }
+}

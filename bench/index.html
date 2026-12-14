@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>性能测试 · PulseBoard</title>
+  <link rel="icon" href="../pulse.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/site.css">
+  <link rel="stylesheet" href="../plugins/row-window.css">
+  <link rel="stylesheet" href="./bench.css">
+</head>
+<body>
+  <header class="topbar">
+    <div data-navigation="bench"></div>
+    <a href="./report/">浏览器实测报告</a>
+  </header>
+  <script type="module" src="../app/site-header.js"></script>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>列表性能测试</h1>
+        <p>前七项挂载全部行，最后两项只挂载视口附近的行。每项独立运行，结束后自动卸载。</p>
+      </div>
+      <div class="actions">
+        <label><input id="repeat" type="checkbox">每项跑 5 轮，取中位数</label>
+        <button class="button primary" id="run">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l9 6-9 6z"/></svg>
+          运行全部测试
+        </button>
+      </div>
+    </div>
+    <section aria-label="测量结果">
+      <div class="bar">
+        <strong role="status" id="progress">准备就绪</strong>
+        <span>活跃订阅 <b id="active">0</b></span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>操作</th><th>更新耗时 <small>ms</small></th>
+            <th>下帧回调 <small>ms</small></th><th>移动行数</th><th>实际挂载</th>
+            <th>订阅数 · 前 → 后</th><th>JS 堆内存 · 前 → 后 <small>MiB</small></th><th>单项测试</th>
+          </tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p id="guide">准备、校验和卸载不计入操作耗时。请在前台测试。下帧回调是浏览器调度读数，实际呈现时间需看 Chromium 轨迹。</p>
+    </section>
+    <section aria-label="实测表格">
+      <div class="bar"><strong>实测表格</strong><span id="stage-label">等待运行</span></div>
+      <div class="stage">
+        <table class="row-grid" role="table" aria-label="测试数据">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">编号</th><th role="columnheader">工单标题</th><th role="columnheader">负责人</th><th role="columnheader">预计工时</th></tr></thead>
+          <tbody id="stage" role="rowgroup"></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="notes">
+      <p><b>更新耗时</b>从操作开始计到微任务完成 DOM 写入。5 轮模式分别取两项时间的中位数，悬停可看各轮读数。</p>
+      <p><b>移动行数</b>全量交换和倒序会核对每行身份与移动次数。按需挂载会检查完整编号顺序和视口中的每一行。</p>
+      <p><b>堆内存</b>取自浏览器提供的整页 JS 堆读数。垃圾回收会影响采样，内存差值不能单独证明泄漏。</p>
+    </div>
+  </main>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>

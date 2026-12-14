@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "dev": "node tools/server.mjs",
+    "preview": "node tools/server.mjs"
+  }
+}

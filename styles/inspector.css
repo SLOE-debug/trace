@@ -1,0 +1,68 @@
+.trace-drawer {
+  background: var(--paper);
+  border-top: var(--stroke);
+  font-size: 12px;
+  color: var(--sub);
+}
+.trace-toggle {
+  width: 100%;
+  height: 40px;
+  padding: 0 24px;
+  text-align: left;
+  border-radius: 0;
+  justify-content: flex-start;
+}
+.trace-toggle strong { color: var(--ink) }
+.trace-toggle:hover { background: var(--page) }
+.trace-toggle:focus-visible { outline-offset: -2px }
+.trace-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg) }
+.trace-metric { margin-right: 16px }
+.trace-metric b { color: var(--ink); margin-left: 4px; font-weight: 500 }
+.trace-latest {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  font: 12px/20px var(--fixed);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+#trace-body { border-top: var(--stroke) }
+.trace-lines { height: min(220px, 26vh); overflow: auto; scroll-behavior: auto; overflow-anchor: none }
+.trace-lines:focus-visible { outline-offset: -2px }
+.trace-lines:empty::before { content: "还没有变更记录"; display: block; padding: 24px; text-align: center }
+.trace-columns, .trace-lines > div {
+  display: grid;
+  grid-template-columns: 80px minmax(148px, 16%) minmax(180px, 28%) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 4px 24px;
+  line-height: 24px;
+  border-bottom: var(--stroke);
+}
+.trace-columns { background: var(--page); font-weight: 500 }
+.trace-columns > span:last-child { display: flex; align-items: center; gap: 16px }
+.trace-columns .text-button:first-child { margin-left: auto }
+.trace-columns a { text-decoration: none }
+.trace-lines > div > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trace-lines > div:hover { background: var(--page) }
+.trace-lines code { font-family: var(--fixed); color: var(--ink) }
+.trace-lines [data-type="rollback"] span:nth-child(2) { color: var(--urgent) }
+
+@media (max-width: 740px) {
+  .trace-toggle { padding: 0 12px }
+  .trace-metric { margin-right: 4px }
+  .trace-latest { padding: 0 }
+  .trace-columns, .trace-lines > div { padding-left: 12px; padding-right: 12px; grid-template-columns: 1fr 1fr; gap: 4px }
+  .trace-columns span:nth-child(-n+2), .trace-lines > div > span:nth-child(-n+2) { display: none }
+  .trace-columns > span:last-child { gap: 8px; flex-wrap: wrap }
+}
+@media (max-width: 420px) {
+  .trace-toggle svg:first-child { display: none }
+  .trace-toggle { gap: 4px; font-size: 11px }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="../pulse.svg" type="image/svg+xml">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PulseBoard · 自检</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../plugins/row-window.css">
+  <style>
+    body { overflow: auto; display: block; padding: 24px }
+    article { max-width: 680px; margin: 24px auto; background: white; border: var(--stroke); border-radius: 8px; padding: 24px }
+    body > div, body > footer { display: none }
+    .layout-fixture { position: fixed; inset: 0 auto auto 0; border: 0; pointer-events: none; opacity: 0 }
+    .probe { position: fixed; inset: 0 auto auto 0; pointer-events: none; opacity: 0 }
+    .port { width: 800px; height: 240px; overflow: auto; overflow-anchor: none; --columns: 1fr 3fr 1fr 1fr }
+    .port thead tr { height: 36px }
+    .port tbody tr { height: 48px }
+    p { margin: 12px 0; color: var(--sub) }
+    ol { padding-left: 24px; line-height: 28px }
+    #result { font-weight: 600 }
+  </style>
+</head>
+<body>
+  <article>
+    <h1>PulseBoard 自检</h1>
+    <p>功能自检会验证页面绑定、工单操作、历史隔离和断网回滚。布局检查覆盖 1080 至 1440 像素宽度与短窗口。检查使用独立数据，不会改动你正在编辑的工单。</p>
+    <button class="button primary" id="run">开始自检</button>
+    <button class="button" id="layout">检查抽屉与表单布局</button>
+    <ol></ol>
+    <div id="result" role="status"></div>
+  </article>
+  <script type="module" src="./checks.js"></script>
+</body>
+</html>

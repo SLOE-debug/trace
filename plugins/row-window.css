@@ -1,0 +1,6 @@
+/* The padding is scroll space, not a fake row. Native table APIs still expose the real rows. */
+.row-grid, .row-grid thead, .row-grid tbody { display: block }
+.row-grid thead { position: sticky; top: 0; z-index: 2 }
+.row-grid tr { display: grid; grid-template-columns: var(--columns) }
+.row-grid :is(td, th) { min-width: 0; display: flex; align-items: center }
+.row-grid tbody[data-window="full"] > tr:not([data-live]) { display: none }

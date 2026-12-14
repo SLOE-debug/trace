@@ -1,0 +1,73 @@
+# Trace
+> 零构建浏览器 ES 模块。只复制 trace.js 即可使用内核，类型提示见同名 .d.ts。
+> 用静态 HTTP 服务打开页面。不要引入编译器、表达式字符串、JSX 或框架运行时。
+
+## 最小例子
+在页面增加 <div id="app"></div>，再用 <script type="module"> 运行以下内容。
+```js
+import { store, html, each, selector, mount, tx, undo, history } from './trace.js'
+const unmount = mount(document.querySelector('#app'), () => {
+  const s = store({
+    selected: 1, rows: [{ id: 1, title: '草稿' }],
+    get total() { return this.rows.length }
+  }, 'board')
+  const selected = selector(() => s.selected)
+  return html`<h1>共 ${() => s.total} 项</h1>
+    ${each(() => s.rows, row => row.id, row => html`
+      <button class="row ${() => selected(row.id) ? 'active' : ''}"
+        @click=${() => { s.selected = row.id }}>${() => row.title}</button>`)}
+    <button @click=${() => tx('改名', () => { s.rows[0].title = '已确认' })}>改名</button>
+    <button ?disabled=${() => !history.canUndo} @click=${undo}>撤销</button>`
+})
+```
+
+## 编写规则
+- store 只深度代理普通对象和数组。请从代理读写。Date、Map、Set、函数、DOM 等按原值透传。
+- 计算值用对象字面量 get 属性，保持纯函数。不要在 getter 内启动请求、写状态或创建 effect。
+- effect(fn) 立即运行，自动收集同步读取。可返回清理函数，重跑前和退出作用域时执行。
+- 在 mount、条件分支或行渲染中创建局部 store。离开页面时调用 unmount()。
+- 动态文本使用 ${() => state.title}。直接传入字符串或数字只写一次。不要拼接 HTML。
+- 支持 class="card ${() => s.open ? 'on' : ''}" 和 style="width: ${() => s.width}px"。
+- 布尔属性用 ?disabled=${() => s.busy}，DOM 属性用 .value=${() => s.text}。
+- 事件用 @input=${e => s.text = e.target.value}。ref=${el => el.focus()} 在挂载后调用一次。
+- ref 回调可以返回清理函数。事件或 ref 请占整个属性值。动态标签名、动态属性名不受支持。
+- 节点可以返回 html、each、boundary 或 null。SVG 用 <svg> 包裹，子模板自动继承 SVG 命名空间。
+- each(read, key, render) 的 key(item, index) 必须唯一。render(item) 返回 html 模板。
+- 按业务 id 保持节点身份。按位置复用只适用于焦点和局部状态应留在原位置的内容。
+- selector(() => selectedId) 在列表外创建一次，行内使用 ${() => selected(id)}。
+- boundary(render, error => html`<p>${String(error)}</p>`) 隔离渲染错误，重建边界可重试。
+- 事件和异步请求由业务代码捕获错误。own(cleanup) 注册清理，isolate(fn) 脱离当前作用域。
+- 不要把不可信输入传给 .innerHTML、事件属性或未经检查的 URL。
+
+## 事务
+- tx(label, fn) 只接受同步函数。抛错自动回滚。输入草稿直接写，不进业务历史。
+- undo()、redo() 返回是否成功。history.limit 默认 100，设 0 禁用历史保留。
+- 读取 history.canUndo、canRedo、undoCount、redoCount、entries 或 nextRedo。
+- const pane = createTrace('left') 创建独立域。pane.store、pane.tx、pane.undo 必须配套使用。
+- onTrace((record, stats) => {}) 全局只读监听，按 record.origin 区分域，返回取消函数。
+- getStores() 返回本域快照。subscriptions() 统计所有活跃订阅边。
+
+## 可选插件
+```js
+import { sync } from './plugins/sync.js'
+import { persist } from './plugins/persist.js'
+import { form } from './plugins/form.js'
+import { router } from './plugins/router.js'
+```
+- await sync(item, { title }, send) 立即更新。send(patch, signal) 返回确认字段或空值，失败抛错。
+- 调用处用 try/catch。fetch 的非成功状态须显式抛错。不得跨 await 长期开着 tx。
+- 只写目标对象的直接可写字段。嵌套更新应把子对象作为目标。旧回复不能覆盖新提交。
+- 不把乐观临时值放入业务撤销栈。服务端也应校验版本或请求序号，客户端不能撤回已执行的服务端写入。
+- const link = persist(s, 'name', { fields: ['text'] }) 保存同源 JSON。indexed: true 使用 IndexedDB。
+- await link.ready 等待初始恢复。await link.flush() 等待写队列。link.dispose() 停止同步。
+- 同名存档按整份文档最后写入生效。不要保存密钥或敏感内容。错误通过 onError 通知。
+- const { route, dispose } = router() 读写 route.query、route.hash、route.path。重复参数是数组。
+- const f = form(item, { rules: { title: v => v.trim() ? '' : '必填' } }) 创建独立文本草稿。
+- 使用 f.read(key)、f.edit(key, text)、f.draft.valid、f.draft.errors、f.draft.dirty、f.reset()。
+- f.changes() 返回改动过的文本，f.changes(true) 返回全部文本。数字、标签在业务层转换。
+
+## 检查
+- 打开 /tests/ 后调用 await (await import('./checks.js')).runChecks('all')。
+- 结果包含 ok、cases、before、after、ms、error。检查 ok 为 true 且 after 等于 before。
+- 命令行运行 node --test tests/*.test.mjs。类型样例见 tests/types.ts 和 tests/types.js。
+- 工作台位于 /，实战示例位于 /lab/，列表测试位于 /bench/。只有演示草稿会写入本机存储。

@@ -1,0 +1,69 @@
+.topbar, .site-primary, .site-brand, #site-links:not([popover]) {
+  display: flex;
+  align-items: center;
+}
+.topbar {
+  height: 56px;
+  flex: none;
+  background: var(--paper);
+  border-bottom: var(--stroke);
+  padding: 0 24px;
+  gap: 24px;
+}
+.site-primary { gap: 24px; white-space: nowrap }
+.site-brand {
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -.65px;
+  color: var(--ink);
+}
+.topbar a { text-decoration: none }
+#site-links { gap: 4px }
+#site-links a, .topbar > a {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--sub);
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.topbar > a { margin-left: auto }
+#site-links a:hover, .topbar > a:hover { background: var(--page); color: var(--ink) }
+#site-links a[aria-current="page"] { color: var(--blue); background: var(--selection) }
+.topbar a:active { opacity: .72 }
+.site-primary .nav-toggle { display: none }
+#site-links[popover] {
+  position: fixed;
+  inset: 48px auto auto 12px;
+  margin: 0;
+  min-width: 172px;
+  padding: 6px;
+  border: var(--stroke);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 4px 12px rgb(24 24 27 / 6%);
+}
+#site-links[popover]:popover-open { display: grid }
+#site-links[popover] a { padding-block: 10px }
+
+@media (max-width: 1240px) {
+  .topbar, .site-primary { gap: 16px }
+  .topbar { padding: 0 16px }
+  #site-links a { padding-inline: 8px }
+}
+@media (max-width: 960px) {
+  #app .site-primary { gap: 8px }
+  #app .nav-toggle { display: inline-flex }
+}
+@media (max-width: 680px) {
+  .topbar { gap: 8px; padding: 0 12px }
+  .site-primary { gap: 8px }
+  .site-brand { font-size: 0; gap: 0 }
+  .topbar > a { padding-inline: 4px }
+}
+@media (max-width: 540px) {
+  .site-primary .nav-toggle { display: inline-flex }
+  .site-brand { gap: 8px; font-size: 16px }
+}

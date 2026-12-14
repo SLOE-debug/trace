@@ -1,0 +1,78 @@
+html, body { height: auto; overflow: visible }
+body { display: block }
+main { width: min(1080px, 100% - 48px); margin-inline: auto }
+.heading, .actions, .check, .preview, .editor { display: flex; align-items: center }
+a { text-decoration: none; color: inherit }
+main { padding: 32px 0 48px }
+h1 { font-size: 24px; line-height: 32px; letter-spacing: -.6px }
+p { margin-top: 8px; color: var(--sub) }
+#examples {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.card {
+  background: var(--paper);
+  border: var(--stroke);
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.heading, .preview { justify-content: space-between }
+.check { gap: 8px; cursor: pointer; color: var(--sub) }
+.check input { accent-color: var(--blue); width: 16px; height: 16px }
+.comparison, .segments {
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: var(--stroke);
+  border-radius: 8px;
+}
+.comparison > div { padding: 12px 16px; display: flex; flex-direction: column; align-items: start; gap: 8px }
+.comparison > div + div { border-left: var(--stroke) }
+.comparison span, .total span, output, .actions span { color: var(--sub); font-size: 12px }
+.badge { display: inline-block; padding: 0 8px; font-size: 12px; line-height: 24px; border-radius: 6px }
+.tone-0 { background: var(--pending-bg); color: var(--pending) }
+.tone-1 { background: var(--selection); color: var(--working) }
+.tone-2 { background: var(--done-bg); color: var(--done) }
+.actions { gap: 16px; flex-wrap: wrap; padding-top: 16px }
+.actions span { margin-left: auto }
+.text-button:enabled { color: var(--ink); font-weight: 500 }
+.text-button:enabled:hover { color: var(--blue) }
+a.button { display: inline-flex; align-items: center; border-radius: 6px }
+.hint { color: var(--sub); margin-bottom: 12px; font-size: 12px }
+.note { display: flex; flex-direction: column; gap: 8px; font-weight: 500 }
+.note input, .note textarea { font-weight: 400 }
+.note textarea { height: 104px; min-height: 80px }
+output { padding-top: 12px; display: block }
+output[data-error], .failed strong { color: var(--urgent) }
+.segments { padding: 4px; gap: 4px }
+.segments button { height: 28px; color: var(--sub) }
+.segments button:hover { background: var(--page) }
+.segments button[aria-pressed="true"] { background: var(--selection); color: var(--working); font-weight: 600 }
+.notebook { flex: 1; display: flex; flex-direction: column }
+.notebook .note, .notebook textarea { flex: 1 }
+.optimistic .note { margin-top: auto }
+.editors { margin-top: 12px }
+.editor { gap: 12px; min-height: 68px }
+.editor + .editor { border-top: var(--stroke) }
+.editor .actions { margin-left: auto; padding: 0 }
+.total { display: flex; flex-direction: column }
+.preview { margin-top: 24px; padding: 16px; background: var(--page); border-radius: 8px; min-height: 92px }
+.preview.failed { background: var(--urgent-bg) }
+
+@media (max-width: 900px) {
+  main { width: min(600px, 100% - 32px) }
+  #examples { grid-template-columns: 1fr }
+}
+@media (max-width: 520px) {
+  main { padding: 24px 0 }
+  .actions { gap: 12px }
+  .card { padding: 16px }
+  .editor { padding: 12px 0; flex-wrap: wrap }
+  .editor .actions { margin-left: 0 }
+  .actions span { margin-left: 0 }
+  .comparison > div { padding: 12px }
+}

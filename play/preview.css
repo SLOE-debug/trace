@@ -1,0 +1,35 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: #18181B;
+  background: #fff;
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#app { padding: clamp(16px, 6vw, 48px); overflow-wrap: anywhere }
+article { margin: auto; max-width: 440px; border-radius: 10px; padding: 24px; border: 1px solid #E6E7EB }
+h1 { font-size: 18px; font-weight: 600; margin: 0 0 16px }
+strong { display: block; font-size: 56px; line-height: 1.2; font-weight: 600; letter-spacing: -2px }
+small { font-size: 16px; margin-left: 8px; color: #68707A; font-weight: 400; letter-spacing: 0 }
+p { margin: 12px 0 16px; color: #68707A }
+p:last-child { margin-bottom: 0 }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E6E7EB; margin-top: 24px; padding-top: 20px }
+button, input { font: inherit; font-size: 13px; color: inherit; accent-color: #2563EB }
+button, input:not([type]) { background: white; padding: 6px 12px; border: 1px solid #E6E7EB; border-radius: 6px }
+button { cursor: pointer; font-weight: 500 }
+button:hover:enabled { background: #F7F7F8 }
+button:active:enabled { opacity: .76 }
+button.primary:enabled { background: #18181B; color: white; border-color: #18181B }
+button.primary:hover:enabled { background: #2E2E34 }
+button:disabled { color: #9BA3AE; cursor: not-allowed }
+:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px }
+.ticket { display: block; text-align: left; width: 100%; padding: 12px; margin-bottom: 8px }
+.ticket.on:enabled { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8 }
+.ticket + button:not(.ticket) { margin-top: 12px }
+svg, [role=alert] { display: block; margin: 24px auto }
+label { display: block; margin-bottom: 16px; font-size: 13px }
+input:not([type=checkbox]) { width: 100%; display: block; margin: 8px 0 }
+input[type=checkbox] { margin: 0 4px 0 0; vertical-align: middle }
+[role=alert] { min-height: 148px; text-align: center; padding: 16px; background: #FEF2F2; border-radius: 8px }
+[role=alert] p { color: #B91C1C }
+@media (max-width: 380px) { article { padding: 16px } .actions button { padding-inline: 8px } }
