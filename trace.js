@@ -1,4 +1,6 @@
-// Scope fields: c cleanup set, f error handler, e dependency edges, u subscribers, r key revisions, v read version.
+// Scope fields: c cleanups, f error handler, e dependency edges, q memo inputs, v read version.
+// Source fields: j/a and b/d observer–edge pairs, u other observers.
+// r tracks revisions, g caches own getters and i identifies an active array traversal.
 let scope, time = 1, active = 0, pending
 const jobs = new Set(), events = [], listeners = new Set()
 
@@ -33,7 +35,7 @@ function clear(s) {
 export function isolate(fn, s) {
   const prev = scope
   scope = s
-  if (object(s)) s.f ??= prev?.f
+  if (prev?.f && object(s)) s.f ??= prev.f
   try {
     return fn()
   } catch (error) {
@@ -45,31 +47,51 @@ export function isolate(fn, s) {
 }
 
 // An edge [source, next, version, ...keys] belongs to one observer and one source.
-// Sources index observers by identity. On refresh, keep the edges visited in this version.
+// A list and a row can share a source without allocating a Map. Extra readers use the Map.
+// Reuse each surviving edge and keep only distinct keys for the current version.
 export function track(s, k = view) {
-  // A getter or a text slot collects unique revisions, then forwards them to its reader.
-  if (scope?.q) return scope.q.add(((s.r ??= dict())[k] ??= { s, k }))
-  if (!scope?.v) return
-  const users = (s.u ??= new Map())
-  const edge = users.get(scope)
+  if (!scope || (s.i === scope && (k === 'length' || index(k)))) return
+  // A getter or retained slot collects unique revisions, then forwards them to its reader.
+  if (scope.q) return scope.q.add(((s.r ??= dict())[k] ??= { s, k }))
+  // A first text read uses its own binding array as scratch space (see project).
+  if (Array.isArray(scope)) return scope.push(s, k)
+  if (!scope.v) return
+  const edge = s.j === scope ? s.a : s.b === scope ? s.d : s.u?.get(scope)
   if (!edge) {
-    users.set(scope, (scope.e = [s, scope.e, scope.v, k]))
+    const entry = (scope.e = [s, scope.e, scope.v, k])
+    if (!s.j) {
+      s.j = scope
+      s.a = entry
+    } else if (!s.b) {
+      s.b = scope
+      s.d = entry
+    } else (s.u ??= new Map()).set(scope, entry)
     active++
   } else {
     if (edge[2] !== scope.v) {
       edge[2] = scope.v
       edge.length = 3
+      edge.wide?.clear()
     }
-    if (edge[3] !== k) edge.push(k)
+    // Object.values() can read thousands of fields from a single source. Move the
+    // keys to a reusable Set at 32 distinct reads to avoid quadratic scanning.
+    if (edge.wide) edge.wide.add(k)
+    else if (!edge.includes(k, 3)) {
+      edge.push(k)
+      if (edge.length === 3 + 32) edge.wide = new Set(edge.splice(3))
+    }
   }
 }
 
 export function notify(s, k = view) {
   time++
   if (s?.r?.[k]) s.r[k].v = time
-  s?.u?.forEach((e, j) => {
-    if (e.includes(k, 3) && j !== scope) jobs.add(j)
-  })
+  function schedule(e, j) {
+    if (j !== scope && (e.wide ? e.wide.has(k) : e.includes(k, 3))) jobs.add(j)
+  }
+  if (s?.j) schedule(s.a, s.j)
+  if (s?.b) schedule(s.d, s.b)
+  s?.u?.forEach(schedule)
   if (jobs.size) emit()
 }
 function prune(job) {
@@ -81,8 +103,10 @@ function prune(job) {
       e[1] = job.e
       job.e = e
     } else {
-      s.u.delete(job)
-      if (!s.u.size && s.m?.delete(s.k) && !s.m.size) s.m.f = s.m.f()
+      if (s.j === job) s.j = s.a = null
+      else if (s.b === job) s.b = s.d = null
+      else s.u.delete(job)
+      if (!s.j && !s.b && !s.u?.size && s.m?.delete(s.k) && !s.m.size) s.m.f = s.m.f()
       active--
     }
     e = next
@@ -109,7 +133,7 @@ function memo(job, read = job, el) {
       job.q = new Set()
       job.d = isolate(() => {
         const v = read()
-        if (el && v?.[view]) show(el, v)
+        if (el) show(el, v)
         else return v
       }, job)
     }
@@ -149,7 +173,7 @@ export function selector(read) {
   const ids = new Map()
   let value
   return id => {
-    if (!scope?.v) return id === read()
+    if (!scope?.v && !Array.isArray(scope)) return id === read()
     // m and k point back to the selector map and key. f stops its shared watcher.
     ids.f ??= isolate(() =>
       effect(() => {
@@ -160,7 +184,7 @@ export function selector(read) {
         }
       })
     )
-    if (!ids.has(id)) ids.set(id, { m: ids, k: id })
+    if (!ids.has(id)) ids.set(id, { m: ids, k: id, j: null, a: null })
     track(ids.get(id))
     return id === value
   }
@@ -192,13 +216,32 @@ const sources = new WeakMap()
 const array = Array.prototype,
   iter = Symbol.iterator,
   index = k => typeof k === 'string' && String(k >>> 0) === k && ~k
+const loops = new Map()
+// Keep the proxy as the native receiver. Callbacks, sparse holes, early exit and reduce's
+// initial accumulator retain their normal semantics. Nested observers still track by index.
+for (const method of [array.filter, array.map, array.reduce, array.forEach, array.some, array.every, array.find]) {
+  loops.set(method, function (...args) {
+    const source = scope && Array.isArray(this) && sources.get(raw(this))
+    if (!source) return method.apply(this, args)
+    track(source, iter)
+    const prior = source.i
+    source.i = scope
+    try {
+      return method.apply(this, args)
+    } finally {
+      source.i = prior
+    }
+  })
+}
 const object = x => typeof x === 'object' && x
 const id = Symbol()
 export const raw = x => x?.[id] ?? x
 const plain = [null, Object.prototype, array]
 const freeze = Object.freeze,
   desc = Object.getOwnPropertyDescriptor,
-  dict = () => Object.create(null)
+  // A shared, keyless prototype keeps tables small and leaves even "constructor" available.
+  empty = freeze(Object.create(null)),
+  dict = () => Object.create(empty)
 let serial = 0
 export function createTrace(origin) {
   // A stack entry stores its trace record in b. Each reversible op carries a patch factory p and owner o.
@@ -328,16 +371,24 @@ export function createTrace(origin) {
         if (k === id) return obj
         const s = this.s
         track(s, k)
-        // Look up the callable directly, without creating a descriptor for every ordinary read.
-        const get = Object.prototype.__lookupGetter__.call(obj, k)
+        if (Array.isArray(obj) && (k === 'length' || index(k))) return wrap(Reflect.get(obj, k, receiver), this, k)
+        // Share descriptor lookups across proxies, but bind getters to the local receiver.
+        // A missing key has no descriptor to cache. Adding or removing a key invalidates it.
+        const getters = s.g ??= dict()
+        let get = getters[k]
+        if (get === undefined) {
+          const prop = desc(obj, k)
+          if (prop) get = getters[k] = prop.get || false
+        }
         if (get) return memo(((this.m ??= dict())[k] ??= get.bind(receiver)))
         const v = obj[k]
+        if (!dynamic(v)) return wrap(v, this, k)
         if (v === array.values) return values
         if (v === array.indexOf || v === array.includes || v === array.lastIndexOf)
           return ((this.m ??= dict())[k] ??= function (x, ...args) {
             return v.call(this, wrap(x), ...args)
           })
-        return wrap(v, this, k)
+        return loops.get(v) || v
       }
       path(paths) {
         if (!this.p) return name
@@ -367,7 +418,7 @@ export function createTrace(origin) {
       if (!node) {
         if (!plain.includes(Object.getPrototypeOf(x))) return x
         node = new Node()
-        node.s = sources.get(x) || { x }
+        node.s = sources.get(x) || { x, j: null, a: null, b: null, d: null, g: null }
         sources.set(x, node.s)
         node.a = new Proxy(x, node)
         cache.set(x, node)
@@ -402,6 +453,7 @@ export function createTrace(origin) {
         if (back && had) Object.defineProperty(obj, k, prop)
         else if (back || !exists) delete obj[k]
         else obj[k] = v
+        if (s.g && had !== exists && !indexed) delete s.g[k]
         notify(s, k)
         if (indexed) notify(s, iter)
         if (had !== exists) notify(s)
@@ -463,7 +515,11 @@ export function each(list, key, render) {
           if (row?.g === order) throw Error(id)
           if (!row || row.d !== data) {
             if (row) clear(row)
-            else rows.set(id, (row = {}))
+            else {
+              // Allocate the node range, binding state and ordering fields together.
+              row = { a: null, b: null, d: null, t: null, n: null, e: null, g: null, i: -1, v: 0 }
+              rows.set(id, row)
+            }
             row.d = data
             const frag = isolate(() => build(render(data), end, row), row)
             if (frag) {
@@ -505,7 +561,7 @@ function compile(parts, svg, token) {
       s +
       (/<[a-z](?:[^'"<>]|"[^"]*"|'[^']*')*(?:"[^"]*|'[^']*)?$/i.test(s)
         ? id + (/^\/>/.test(part) ? ' ' : '')
-        : '<!' + id + '>') +
+        : '<!--' + id + '-->') +
       part
     )
   })
@@ -515,7 +571,8 @@ function compile(parts, svg, token) {
   if (dom.childNodes.length === 1 && dom.firstElementChild) dom = dom.firstChild
   else dom.prepend(new Text())
   sites.dom = dom
-  // Preorder steps 1, 0, -1 move to first child, next sibling, parent. Tuples bind the cursor.
+  // Each step either follows a DOM link or binds the current node. The link names
+  // below are compiler constants, never strings taken from a binding.
   function visit(n) {
     for (const a of n.nodeType === 8 ? [n] : [...(n.attributes || [])]) {
       const bits = a.nodeValue.split(/\x01(\d+)\x01/)
@@ -526,15 +583,14 @@ function compile(parts, svg, token) {
       else if (n.parentNode.childNodes.length === 1) {
         sites.pop()
         n.remove()
-        key = ''
       } else n.replaceWith(new Text())
       sites.push([key, bits.length === 3 && !bits[0] && !bits[2] ? +bits[1] : bits])
     }
     for (const child of n.childNodes) {
-      sites.push(+!child.previousSibling)
+      sites.push(child.previousSibling ? 'nextSibling' : 'firstChild')
       visit(child)
       // Return only from an actual descent. No final jump beyond the template root.
-      if (child.firstChild) sites.push(-1)
+      if (child.firstChild) sites.push('parentNode')
     }
   }
   visit(dom)
@@ -577,28 +633,20 @@ function build(item, end, row = {}) {
   let cursor = frag ?? (row.a === row.b ? row.a : { firstChild: row.a })
   for (const site of plan) {
     if (!object(site)) {
-      cursor = site ? (site > 0 ? cursor.firstChild : cursor.parentNode) : cursor.nextSibling
+      cursor = cursor[site]
       continue
     }
     const [key, bits] = site,
       value = object(bits) ? blend(bits, values) : values[bits]
-    let el = cursor
-    // A sole scalar writes through its parent. Dynamic content needs a stable text anchor.
-    if (key === '') {
-      if (!dynamic(value) && !object(value)) {
-        el.textContent = value
-        continue
-      }
-      el.replaceChildren((el = new Text()))
-    }
+    const el = cursor
     if (key?.[0] === '@') {
       el.addEventListener(key.slice(1), value)
       own(() => el.removeEventListener(key.slice(1), value))
     } else if (!dynamic(value)) write(el, key, value)
     else if (key === 'ref') effect(() => value(el), 1)
-    else (live ??= []).push(view, null, el, key, value)
+    else (live ??= []).push(view, el, key, value)
   }
-  // Each five-slot record holds the last model value, optional branch, node, key and reader.
+  // Each entry holds the last value, target, key and reader (or its retained branch).
   row.n = live
   if (live) {
     if (row !== scope) own(() => clear(row))
@@ -606,28 +654,67 @@ function build(item, end, row = {}) {
   }
   return frag
 }
+// The spare tail of the current binding array is a temporary list of source/key pairs.
+// Reading once is enough to decide whether a value needs a lifetime of its own.
+function collect(live, n) {
+  for (let j = n; j < live.length; j += 2) track(live[j], live[j + 1])
+}
+function project(live, i, read, el) {
+  const n = live.length
+  try {
+    const value = isolate(read, live)
+    if (live.c || (object(value) && value[view])) return retain(live, i, el, value, n)
+    return value
+  } finally {
+    // A promoted branch has already adopted these reads in retain().
+    if (live[i + 3] === read) collect(live, n)
+    live.length = n
+  }
+}
+function retain(live, i, el, value, n) {
+  const slot = { h: live[i + 3] }
+  live[i + 3] = slot
+  live[i] = view // Drop the old scalar. The branch now owns the node.
+  own(() => clear(slot))
+  // Adopt resources registered during the initial read. Replaying the read here
+  // would build a second subtree and duplicate its side effects.
+  memo(slot, () => {
+    slot.c = live.c
+    live.c = null
+    collect(live, n)
+    return value
+  }, el)
+  return view
+}
 function update() {
   const live = scope.n
-  for (let i = 0; i < live.length; i += 5) {
-    const el = live[i + 2],
-      key = live[i + 3],
-      read = live[i + 4]
-    let value
-    if (key) value = read()
-    else {
-      const slot = live[i + 1] || {}
-      value = memo(slot, read, el)
-      if (!live[i + 1] && slot.c) {
-        live[i + 1] = slot
-        own(() => clear(slot))
-      }
+  for (let i = 0; i < live.length; i += 4) {
+    const el = live[i + 1],
+      key = live[i + 2],
+      read = live[i + 3]
+    if (!dynamic(read)) {
+      memo(read, read.h, el)
+      continue
     }
-    if (live[i] !== value) write(el, key, (live[i] = value))
+    const value = key ? read() : project(live, i, read, el)
+    if (live[i] !== value) {
+      if (key) write(el, key, value)
+      // On first paint textContent creates a sole child in one native operation.
+      // Subsequent edits preserve its identity. Mixed content already has a Text anchor.
+      else if (live[i] === view) el.textContent = value
+      else {
+        const text = el.firstChild || el
+        if (text.nodeType === 3) text.data = value ?? ''
+        else el.textContent = value
+      }
+      live[i] = value
+    }
   }
 }
 function show(end, v) {
-  const plan = v?.[view]
-  end.data = plan ? '' : (v ?? '')
+  const plan = object(v) && v[view]
+  if (plan && end.nodeType === 1) end.replaceChildren((end = new Text()))
+  end.textContent = plan ? '' : (v ?? '')
   if (!plan) return
   const start = new Text()
   end.before(start)

@@ -5,8 +5,51 @@ function check(ok, detail) {
   if (!ok) throw Error('共享列表 · ' + detail)
 }
 
+async function filtered() {
+  const c = createTrace(), host = document.createElement('div')
+  const input = [{ id: 1, name: '甲', hours: 3 }, , { id: 3, name: '丙', hours: 1 }]
+  let b
+  const off = mount(host, () => {
+    const a = c.store({
+      input,
+      get visible() { return this.input.filter(row => row.hours >= 2) },
+      get total() { return this.visible.reduce((sum, row) => sum + row.hours, 0) }
+    }, '筛选')
+    b = c.store({ input }, '编辑')
+    return html`<output>${() => a.total}</output><i>${() => a.input.map(row => row.name).join('|')}</i>
+      <div>${each(() => a.visible, row => row.id, row => html`<b>${() => row.name}</b>`)}</div>`
+  })
+  try {
+    const first = host.querySelector('b')
+    const expect = async (names, visible, total) => {
+      await Promise.resolve()
+      check(host.querySelector('i').textContent === names && host.querySelector('div').textContent === visible &&
+        host.querySelector('output').textContent === String(total), '筛选、映射、汇总及列表结果不同步')
+      check([...host.querySelectorAll('b')].includes(first), '筛选结果中保留的行被重建')
+    }
+    await expect('甲||丙', '甲', 3)
+    c.tx('补上空位', () => {
+      b.input[1] = { id: 2, name: '乙', hours: 5 }
+      b.input[2].hours = 4
+      b.input.reverse()
+    })
+    await expect('丙|乙|甲', '丙乙甲', 12)
+    c.undo()
+    await expect('甲||丙', '甲', 3)
+    c.redo()
+    b.input[1].hours = 1
+    b.input[0].name = '丁'
+    await expect('丁|乙|甲', '丁甲', 7)
+    delete b.input[0]
+    await expect('|乙|甲', '甲', 3)
+  } finally { off() }
+}
+
 export async function checkShared(report) {
   const base = subscriptions()
+  await filtered()
+  check(subscriptions() === base, '筛选列表卸载残留订阅')
+  report('共享稀疏数组的筛选、映射、工时与列表在反转、撤销和跨入口编辑后保持一致')
   for (const [name, change] of operations) {
     const c = createTrace('联动')
     const items = cards(), expected = cards()

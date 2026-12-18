@@ -1,0 +1,2080 @@
+{
+  "chrome": "159.0.8154.112",
+  "reference": "1b4cfc530f5594c84405489b79da988e94110ee3",
+  "hashes": {
+    "current": "4521acd7d601d442c02410dcb4604b2390ed60cef669903398b21432eca1c577",
+    "previous": "6837a62cb5d83ff390a48c33440fd7558b97c4ae2a9861c9c43fb4fc2f3e3275",
+    "driver": "5804dfb5bbca6de7d7a805339031281b4c48cd46768191e913778b595d3433bc",
+    "stats": "ae91c779288b95752b5ba3c4f8843917894104afa66d1db15f0c7cfbdd1e5372"
+  },
+  "rounds": 28,
+  "samples": [
+    {
+      "version": "previous",
+      "round": 0,
+      "after": 0,
+      "digest": "56fee333fa2689a1c9d618cd2c0e34a62c19bd582896424d72d2fabf4f2c11dc",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 3.996
+        },
+        {
+          "method": "map",
+          "ms": 2.493
+        },
+        {
+          "method": "reduce",
+          "ms": 2.209
+        },
+        {
+          "method": "forEach",
+          "ms": 2.216
+        },
+        {
+          "method": "some",
+          "ms": 2.635
+        },
+        {
+          "method": "every",
+          "ms": 2.129
+        },
+        {
+          "method": "find",
+          "ms": 1.789
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 0,
+      "after": 0,
+      "digest": "540fe3215e1a76416f93b1bd3c81aa0f72f7efc5dfa8ee76fcee3bb8f3cd8292",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 1.667
+        },
+        {
+          "method": "map",
+          "ms": 1.489
+        },
+        {
+          "method": "reduce",
+          "ms": 1.321
+        },
+        {
+          "method": "forEach",
+          "ms": 1.737
+        },
+        {
+          "method": "some",
+          "ms": 1.148
+        },
+        {
+          "method": "every",
+          "ms": 1.176
+        },
+        {
+          "method": "find",
+          "ms": 0.74
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 1,
+      "after": 0,
+      "digest": "330639410e4e92a630031e7edd26947474db547994112b49733ea855d81ac208",
+      "values": [
+        {
+          "method": "map",
+          "ms": 1.56
+        },
+        {
+          "method": "reduce",
+          "ms": 1.386
+        },
+        {
+          "method": "forEach",
+          "ms": 1.237
+        },
+        {
+          "method": "some",
+          "ms": 1.282
+        },
+        {
+          "method": "every",
+          "ms": 1.27
+        },
+        {
+          "method": "find",
+          "ms": 0.745
+        },
+        {
+          "method": "filter",
+          "ms": 1.074
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 1,
+      "after": 0,
+      "digest": "cf5ddbab23d9ccb3a2b5dd3814287182b2c2a690e320012206e9104be621b872",
+      "values": [
+        {
+          "method": "map",
+          "ms": 3.443
+        },
+        {
+          "method": "reduce",
+          "ms": 2.213
+        },
+        {
+          "method": "forEach",
+          "ms": 2.222
+        },
+        {
+          "method": "some",
+          "ms": 2.178
+        },
+        {
+          "method": "every",
+          "ms": 2.103
+        },
+        {
+          "method": "find",
+          "ms": 1.7
+        },
+        {
+          "method": "filter",
+          "ms": 1.903
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 2,
+      "after": 0,
+      "digest": "da5e29d413c1300155d982ba6503cdb313a7d00c297669b7fe044069068f5903",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 2.728
+        },
+        {
+          "method": "forEach",
+          "ms": 2.18
+        },
+        {
+          "method": "some",
+          "ms": 2.139
+        },
+        {
+          "method": "every",
+          "ms": 2.019
+        },
+        {
+          "method": "find",
+          "ms": 1.668
+        },
+        {
+          "method": "filter",
+          "ms": 2.056
+        },
+        {
+          "method": "map",
+          "ms": 3.945
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 2,
+      "after": 0,
+      "digest": "ea358c754fca5f424820f8333202f6d51ddddd87000620ca3d6ad37e1c74b9fe",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 1.554
+        },
+        {
+          "method": "forEach",
+          "ms": 1.363
+        },
+        {
+          "method": "some",
+          "ms": 1.234
+        },
+        {
+          "method": "every",
+          "ms": 1.205
+        },
+        {
+          "method": "find",
+          "ms": 0.845
+        },
+        {
+          "method": "filter",
+          "ms": 1.153
+        },
+        {
+          "method": "map",
+          "ms": 2.565
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 3,
+      "after": 0,
+      "digest": "7b781d9743ce22f5972e6bb4f6d001440110a8848f3c8ce3f880434fe42411c8",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 1.585
+        },
+        {
+          "method": "some",
+          "ms": 1.462
+        },
+        {
+          "method": "every",
+          "ms": 1.823
+        },
+        {
+          "method": "find",
+          "ms": 1.495
+        },
+        {
+          "method": "filter",
+          "ms": 1.661
+        },
+        {
+          "method": "map",
+          "ms": 3.469
+        },
+        {
+          "method": "reduce",
+          "ms": 1.68
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 3,
+      "after": 0,
+      "digest": "35307d155f3c19b88c427c31601986295a3ce09cf03beed77062e97a6ff9c18e",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 4.331
+        },
+        {
+          "method": "some",
+          "ms": 2.514
+        },
+        {
+          "method": "every",
+          "ms": 2.099
+        },
+        {
+          "method": "find",
+          "ms": 1.861
+        },
+        {
+          "method": "filter",
+          "ms": 2.151
+        },
+        {
+          "method": "map",
+          "ms": 2.157
+        },
+        {
+          "method": "reduce",
+          "ms": 1.944
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 4,
+      "after": 0,
+      "digest": "2db74d50c869a2295ee2cd911edd8f51359d17700aa560b8c136b70833068dc8",
+      "values": [
+        {
+          "method": "some",
+          "ms": 2.512
+        },
+        {
+          "method": "every",
+          "ms": 2.251
+        },
+        {
+          "method": "find",
+          "ms": 1.666
+        },
+        {
+          "method": "filter",
+          "ms": 2.157
+        },
+        {
+          "method": "map",
+          "ms": 2.659
+        },
+        {
+          "method": "reduce",
+          "ms": 3.823
+        },
+        {
+          "method": "forEach",
+          "ms": 1.867
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 4,
+      "after": 0,
+      "digest": "66ea2f985bdd707259cb4ada1748d276670f088c6d6266defad8e7ce8b069875",
+      "values": [
+        {
+          "method": "some",
+          "ms": 1.524
+        },
+        {
+          "method": "every",
+          "ms": 1.485
+        },
+        {
+          "method": "find",
+          "ms": 0.817
+        },
+        {
+          "method": "filter",
+          "ms": 1.119
+        },
+        {
+          "method": "map",
+          "ms": 1.17
+        },
+        {
+          "method": "reduce",
+          "ms": 1.099
+        },
+        {
+          "method": "forEach",
+          "ms": 1.106
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 5,
+      "after": 0,
+      "digest": "8b7562ff557620d12f9d1b1a339cedbf2a7c9442211ec0d170b7bad0b7483434",
+      "values": [
+        {
+          "method": "every",
+          "ms": 1.523
+        },
+        {
+          "method": "find",
+          "ms": 1.024
+        },
+        {
+          "method": "filter",
+          "ms": 1.208
+        },
+        {
+          "method": "map",
+          "ms": 1.157
+        },
+        {
+          "method": "reduce",
+          "ms": 1.157
+        },
+        {
+          "method": "forEach",
+          "ms": 1.128
+        },
+        {
+          "method": "some",
+          "ms": 1.052
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 5,
+      "after": 0,
+      "digest": "109e5b9cbb1aeedb8de0a17378840c73aabcbf998d585c5131b023a6c0a2775c",
+      "values": [
+        {
+          "method": "every",
+          "ms": 2.964
+        },
+        {
+          "method": "find",
+          "ms": 3.094
+        },
+        {
+          "method": "filter",
+          "ms": 2.063
+        },
+        {
+          "method": "map",
+          "ms": 2.088
+        },
+        {
+          "method": "reduce",
+          "ms": 2.081
+        },
+        {
+          "method": "forEach",
+          "ms": 1.974
+        },
+        {
+          "method": "some",
+          "ms": 2.06
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 6,
+      "after": 0,
+      "digest": "64b11647f3951430d554c6f4fe041f0b2b09c52c47ab3d69ed382c4c974b9c47",
+      "values": [
+        {
+          "method": "find",
+          "ms": 2.304
+        },
+        {
+          "method": "filter",
+          "ms": 4.321
+        },
+        {
+          "method": "map",
+          "ms": 2.686
+        },
+        {
+          "method": "reduce",
+          "ms": 2.138
+        },
+        {
+          "method": "forEach",
+          "ms": 2.254
+        },
+        {
+          "method": "some",
+          "ms": 2.18
+        },
+        {
+          "method": "every",
+          "ms": 2.003
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 6,
+      "after": 0,
+      "digest": "d547d146c0f547be3a265d81132b6cf6b4446e89f3eccd2b14511b8f66df0d0a",
+      "values": [
+        {
+          "method": "find",
+          "ms": 1.164
+        },
+        {
+          "method": "filter",
+          "ms": 1.473
+        },
+        {
+          "method": "map",
+          "ms": 1.153
+        },
+        {
+          "method": "reduce",
+          "ms": 1.188
+        },
+        {
+          "method": "forEach",
+          "ms": 1.214
+        },
+        {
+          "method": "some",
+          "ms": 1.105
+        },
+        {
+          "method": "every",
+          "ms": 1.051
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 7,
+      "after": 0,
+      "digest": "a1fe4c6afff8a9757eec23f2a51cccb3dd249065e4e098486fbddc1c22d1a2ff",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 1.787
+        },
+        {
+          "method": "map",
+          "ms": 1.349
+        },
+        {
+          "method": "reduce",
+          "ms": 1.161
+        },
+        {
+          "method": "forEach",
+          "ms": 1.15
+        },
+        {
+          "method": "some",
+          "ms": 1.128
+        },
+        {
+          "method": "every",
+          "ms": 1.095
+        },
+        {
+          "method": "find",
+          "ms": 0.732
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 7,
+      "after": 0,
+      "digest": "443041ebb670235413fbed535f57b4afc22d437b73e60741cda3c10d93a1235b",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 2.572
+        },
+        {
+          "method": "map",
+          "ms": 2.29
+        },
+        {
+          "method": "reduce",
+          "ms": 2.158
+        },
+        {
+          "method": "forEach",
+          "ms": 2.207
+        },
+        {
+          "method": "some",
+          "ms": 2.18
+        },
+        {
+          "method": "every",
+          "ms": 2.101
+        },
+        {
+          "method": "find",
+          "ms": 1.613
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 8,
+      "after": 0,
+      "digest": "db526f4428f6a55f72585e81ac4f384bfa6c241c36595d68053f1c9ad026496a",
+      "values": [
+        {
+          "method": "map",
+          "ms": 2.72
+        },
+        {
+          "method": "reduce",
+          "ms": 2.147
+        },
+        {
+          "method": "forEach",
+          "ms": 1.962
+        },
+        {
+          "method": "some",
+          "ms": 2.094
+        },
+        {
+          "method": "every",
+          "ms": 2.954
+        },
+        {
+          "method": "find",
+          "ms": 1.728
+        },
+        {
+          "method": "filter",
+          "ms": 1.856
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 8,
+      "after": 0,
+      "digest": "f030697d66071e60d5f5e6cdee67f53846bf9ff165560fc5b45c112e3b984550",
+      "values": [
+        {
+          "method": "map",
+          "ms": 1.633
+        },
+        {
+          "method": "reduce",
+          "ms": 1.325
+        },
+        {
+          "method": "forEach",
+          "ms": 1.216
+        },
+        {
+          "method": "some",
+          "ms": 1.134
+        },
+        {
+          "method": "every",
+          "ms": 1.173
+        },
+        {
+          "method": "find",
+          "ms": 0.732
+        },
+        {
+          "method": "filter",
+          "ms": 1.011
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 9,
+      "after": 0,
+      "digest": "2a741cea109f30fe98dc5bf549f16a37ad1ca7b20ad7bec236802e4d4e4f47a0",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 1.684
+        },
+        {
+          "method": "forEach",
+          "ms": 1.319
+        },
+        {
+          "method": "some",
+          "ms": 1.161
+        },
+        {
+          "method": "every",
+          "ms": 1.132
+        },
+        {
+          "method": "find",
+          "ms": 0.791
+        },
+        {
+          "method": "filter",
+          "ms": 1.079
+        },
+        {
+          "method": "map",
+          "ms": 1.037
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 9,
+      "after": 0,
+      "digest": "ae172e2e96969b3ab46f81f179d476d030ded4212733d27622e798aa8a4fce12",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 2.664
+        },
+        {
+          "method": "forEach",
+          "ms": 3.584
+        },
+        {
+          "method": "some",
+          "ms": 2.22
+        },
+        {
+          "method": "every",
+          "ms": 2.022
+        },
+        {
+          "method": "find",
+          "ms": 1.649
+        },
+        {
+          "method": "filter",
+          "ms": 2.081
+        },
+        {
+          "method": "map",
+          "ms": 1.809
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 10,
+      "after": 0,
+      "digest": "9fe63270c7855b4d1e34244d71649717ace69e50c435a838eb3eb0e69dd8397b",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 2.613
+        },
+        {
+          "method": "some",
+          "ms": 2.152
+        },
+        {
+          "method": "every",
+          "ms": 2.005
+        },
+        {
+          "method": "find",
+          "ms": 1.734
+        },
+        {
+          "method": "filter",
+          "ms": 2.069
+        },
+        {
+          "method": "map",
+          "ms": 2.044
+        },
+        {
+          "method": "reduce",
+          "ms": 2.346
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 10,
+      "after": 0,
+      "digest": "a7b3eabf4352dde18c0da9b5f17401e420d4a2bc55275e7d751188a297200d6c",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 1.575
+        },
+        {
+          "method": "some",
+          "ms": 1.28
+        },
+        {
+          "method": "every",
+          "ms": 1.141
+        },
+        {
+          "method": "find",
+          "ms": 0.8
+        },
+        {
+          "method": "filter",
+          "ms": 1.188
+        },
+        {
+          "method": "map",
+          "ms": 1.116
+        },
+        {
+          "method": "reduce",
+          "ms": 1.069
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 11,
+      "after": 0,
+      "digest": "bc8555f2264ce35b3c27691fe436463d68d4b62fb006fa4f18ba85b79bebbaed",
+      "values": [
+        {
+          "method": "some",
+          "ms": 1.569
+        },
+        {
+          "method": "every",
+          "ms": 1.41
+        },
+        {
+          "method": "find",
+          "ms": 0.811
+        },
+        {
+          "method": "filter",
+          "ms": 1.107
+        },
+        {
+          "method": "map",
+          "ms": 1.305
+        },
+        {
+          "method": "reduce",
+          "ms": 1.173
+        },
+        {
+          "method": "forEach",
+          "ms": 1.117
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 11,
+      "after": 0,
+      "digest": "872a4056b1046a50d7681d8439c4f85e8624630387489b520e53516acaf4d975",
+      "values": [
+        {
+          "method": "some",
+          "ms": 2.695
+        },
+        {
+          "method": "every",
+          "ms": 2.11
+        },
+        {
+          "method": "find",
+          "ms": 1.672
+        },
+        {
+          "method": "filter",
+          "ms": 1.97
+        },
+        {
+          "method": "map",
+          "ms": 1.992
+        },
+        {
+          "method": "reduce",
+          "ms": 1.899
+        },
+        {
+          "method": "forEach",
+          "ms": 1.812
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 12,
+      "after": 0,
+      "digest": "78af184a8d9bf5176d4a883803367088c24790718047272a2ef48233962fa69b",
+      "values": [
+        {
+          "method": "every",
+          "ms": 2.672
+        },
+        {
+          "method": "find",
+          "ms": 1.832
+        },
+        {
+          "method": "filter",
+          "ms": 5.092
+        },
+        {
+          "method": "map",
+          "ms": 2.025
+        },
+        {
+          "method": "reduce",
+          "ms": 2.044
+        },
+        {
+          "method": "forEach",
+          "ms": 1.929
+        },
+        {
+          "method": "some",
+          "ms": 1.82
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 12,
+      "after": 0,
+      "digest": "5721233d886497ba253b262e9dbe0d46c18e034457bfb4dbf27d920322d57ba9",
+      "values": [
+        {
+          "method": "every",
+          "ms": 1.564
+        },
+        {
+          "method": "find",
+          "ms": 1.003
+        },
+        {
+          "method": "filter",
+          "ms": 1.14
+        },
+        {
+          "method": "map",
+          "ms": 1.132
+        },
+        {
+          "method": "reduce",
+          "ms": 1.133
+        },
+        {
+          "method": "forEach",
+          "ms": 1.111
+        },
+        {
+          "method": "some",
+          "ms": 1.014
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 13,
+      "after": 0,
+      "digest": "2de5a1f2d3e10fbe6f0f8f9d0006a01b74d3d1d99e3eae08b6f3c741dab95bb9",
+      "values": [
+        {
+          "method": "find",
+          "ms": 1.165
+        },
+        {
+          "method": "filter",
+          "ms": 1.292
+        },
+        {
+          "method": "map",
+          "ms": 1.154
+        },
+        {
+          "method": "reduce",
+          "ms": 1.172
+        },
+        {
+          "method": "forEach",
+          "ms": 1.25
+        },
+        {
+          "method": "some",
+          "ms": 1.094
+        },
+        {
+          "method": "every",
+          "ms": 1.03
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 13,
+      "after": 0,
+      "digest": "bf532f6fdc19195faab1f0e8c6c28e23b7bc3f4c942e0076d8f29ed51976b44e",
+      "values": [
+        {
+          "method": "find",
+          "ms": 2.244
+        },
+        {
+          "method": "filter",
+          "ms": 2.769
+        },
+        {
+          "method": "map",
+          "ms": 2.166
+        },
+        {
+          "method": "reduce",
+          "ms": 2.081
+        },
+        {
+          "method": "forEach",
+          "ms": 2.214
+        },
+        {
+          "method": "some",
+          "ms": 2.111
+        },
+        {
+          "method": "every",
+          "ms": 1.834
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 14,
+      "after": 0,
+      "digest": "e20acd13db2e88834e8e751a6c681dd7f3fb019bae7dbe0c33ab03d9663b1fa0",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 2.492
+        },
+        {
+          "method": "map",
+          "ms": 2.111
+        },
+        {
+          "method": "reduce",
+          "ms": 2.138
+        },
+        {
+          "method": "forEach",
+          "ms": 2.003
+        },
+        {
+          "method": "some",
+          "ms": 1.97
+        },
+        {
+          "method": "every",
+          "ms": 2.048
+        },
+        {
+          "method": "find",
+          "ms": 1.502
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 14,
+      "after": 0,
+      "digest": "aa518d56988c03694b79f4e6e1ecda412e328a495e18efed25c982848e4a3d88",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 2.894
+        },
+        {
+          "method": "map",
+          "ms": 2.049
+        },
+        {
+          "method": "reduce",
+          "ms": 1.218
+        },
+        {
+          "method": "forEach",
+          "ms": 1.209
+        },
+        {
+          "method": "some",
+          "ms": 1.141
+        },
+        {
+          "method": "every",
+          "ms": 1.131
+        },
+        {
+          "method": "find",
+          "ms": 0.783
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 15,
+      "after": 0,
+      "digest": "ff5b22687bae4fe6e2780ee7f01a7e86f19099c1ed8e1e5d1c6a3c467071cadf",
+      "values": [
+        {
+          "method": "map",
+          "ms": 1.542
+        },
+        {
+          "method": "reduce",
+          "ms": 1.361
+        },
+        {
+          "method": "forEach",
+          "ms": 1.249
+        },
+        {
+          "method": "some",
+          "ms": 1.143
+        },
+        {
+          "method": "every",
+          "ms": 1.133
+        },
+        {
+          "method": "find",
+          "ms": 0.71
+        },
+        {
+          "method": "filter",
+          "ms": 1.02
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 15,
+      "after": 0,
+      "digest": "9f4f699ed143e03e22deec3c3dc7c12c4725e8821641e2f6a32668fe52606c25",
+      "values": [
+        {
+          "method": "map",
+          "ms": 2.699
+        },
+        {
+          "method": "reduce",
+          "ms": 2.148
+        },
+        {
+          "method": "forEach",
+          "ms": 2.083
+        },
+        {
+          "method": "some",
+          "ms": 2.046
+        },
+        {
+          "method": "every",
+          "ms": 1.993
+        },
+        {
+          "method": "find",
+          "ms": 1.562
+        },
+        {
+          "method": "filter",
+          "ms": 1.855
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 16,
+      "after": 0,
+      "digest": "263dc7a01805bac5d6874af1c9a16b13bade18c997b2a9e35050f57ccd8dfb4c",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 2.551
+        },
+        {
+          "method": "forEach",
+          "ms": 2.178
+        },
+        {
+          "method": "some",
+          "ms": 2.03
+        },
+        {
+          "method": "every",
+          "ms": 2.162
+        },
+        {
+          "method": "find",
+          "ms": 1.689
+        },
+        {
+          "method": "filter",
+          "ms": 2.022
+        },
+        {
+          "method": "map",
+          "ms": 1.853
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 16,
+      "after": 0,
+      "digest": "0707b53574989fa6c4c587325e990f63d18d557662e623b138ebec9b3a8d7da7",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 1.524
+        },
+        {
+          "method": "forEach",
+          "ms": 1.33
+        },
+        {
+          "method": "some",
+          "ms": 1.285
+        },
+        {
+          "method": "every",
+          "ms": 1.152
+        },
+        {
+          "method": "find",
+          "ms": 0.8
+        },
+        {
+          "method": "filter",
+          "ms": 1.085
+        },
+        {
+          "method": "map",
+          "ms": 1.031
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 17,
+      "after": 0,
+      "digest": "de55400f0f72df31a719d2507af6fddd9b928d63207a9a52b4cad1701f3d5ad0",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 1.617
+        },
+        {
+          "method": "some",
+          "ms": 1.524
+        },
+        {
+          "method": "every",
+          "ms": 1.14
+        },
+        {
+          "method": "find",
+          "ms": 0.784
+        },
+        {
+          "method": "filter",
+          "ms": 1.465
+        },
+        {
+          "method": "map",
+          "ms": 1.729
+        },
+        {
+          "method": "reduce",
+          "ms": 2.091
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 17,
+      "after": 0,
+      "digest": "c0fe0be102a60cd100a9d647c6ae3d0cfc3ea35d01689fb17fecb76372f904c1",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 2.557
+        },
+        {
+          "method": "some",
+          "ms": 2.699
+        },
+        {
+          "method": "every",
+          "ms": 2.03
+        },
+        {
+          "method": "find",
+          "ms": 1.695
+        },
+        {
+          "method": "filter",
+          "ms": 1.979
+        },
+        {
+          "method": "map",
+          "ms": 2.096
+        },
+        {
+          "method": "reduce",
+          "ms": 1.987
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 18,
+      "after": 0,
+      "digest": "8a1c9e00de5684e81de1e1c16f63e7bc08cf3f07d80e960555de9d184deaf286",
+      "values": [
+        {
+          "method": "some",
+          "ms": 2.538
+        },
+        {
+          "method": "every",
+          "ms": 2.195
+        },
+        {
+          "method": "find",
+          "ms": 3.82
+        },
+        {
+          "method": "filter",
+          "ms": 2.152
+        },
+        {
+          "method": "map",
+          "ms": 2.046
+        },
+        {
+          "method": "reduce",
+          "ms": 2.042
+        },
+        {
+          "method": "forEach",
+          "ms": 1.939
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 18,
+      "after": 0,
+      "digest": "889effb3b801624b35f38cd702f534f5363fae5d1d4c703e5a1ef79c6df9dbf2",
+      "values": [
+        {
+          "method": "some",
+          "ms": 1.534
+        },
+        {
+          "method": "every",
+          "ms": 1.313
+        },
+        {
+          "method": "find",
+          "ms": 0.843
+        },
+        {
+          "method": "filter",
+          "ms": 1.126
+        },
+        {
+          "method": "map",
+          "ms": 1.23
+        },
+        {
+          "method": "reduce",
+          "ms": 1.147
+        },
+        {
+          "method": "forEach",
+          "ms": 1.151
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 19,
+      "after": 0,
+      "digest": "022dcf95be18b5b36938d89b194895c2d2767bf88b046934fc012378b249df18",
+      "values": [
+        {
+          "method": "every",
+          "ms": 1.517
+        },
+        {
+          "method": "find",
+          "ms": 0.98
+        },
+        {
+          "method": "filter",
+          "ms": 1.105
+        },
+        {
+          "method": "map",
+          "ms": 1.129
+        },
+        {
+          "method": "reduce",
+          "ms": 1.152
+        },
+        {
+          "method": "forEach",
+          "ms": 1.095
+        },
+        {
+          "method": "some",
+          "ms": 1.154
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 19,
+      "after": 0,
+      "digest": "7191adbb97977da6ef598d36c9ff362e981e1200f9343522119d434cb379283c",
+      "values": [
+        {
+          "method": "every",
+          "ms": 3.746
+        },
+        {
+          "method": "find",
+          "ms": 1.791
+        },
+        {
+          "method": "filter",
+          "ms": 2.009
+        },
+        {
+          "method": "map",
+          "ms": 2.101
+        },
+        {
+          "method": "reduce",
+          "ms": 2.051
+        },
+        {
+          "method": "forEach",
+          "ms": 1.955
+        },
+        {
+          "method": "some",
+          "ms": 1.835
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 20,
+      "after": 0,
+      "digest": "fd8bdec337702e21a5602577e7c9fba297bae86f90617486103e331bf17f6c44",
+      "values": [
+        {
+          "method": "find",
+          "ms": 2.698
+        },
+        {
+          "method": "filter",
+          "ms": 2.227
+        },
+        {
+          "method": "map",
+          "ms": 1.972
+        },
+        {
+          "method": "reduce",
+          "ms": 2.007
+        },
+        {
+          "method": "forEach",
+          "ms": 2.039
+        },
+        {
+          "method": "some",
+          "ms": 1.959
+        },
+        {
+          "method": "every",
+          "ms": 1.807
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 20,
+      "after": 0,
+      "digest": "fd4628f6e0d093351cef4f088e1c10ec47be1e5eb5f03012729b59914b48a32d",
+      "values": [
+        {
+          "method": "find",
+          "ms": 1.185
+        },
+        {
+          "method": "filter",
+          "ms": 1.254
+        },
+        {
+          "method": "map",
+          "ms": 1.143
+        },
+        {
+          "method": "reduce",
+          "ms": 1.163
+        },
+        {
+          "method": "forEach",
+          "ms": 1.162
+        },
+        {
+          "method": "some",
+          "ms": 1.079
+        },
+        {
+          "method": "every",
+          "ms": 1.06
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 21,
+      "after": 0,
+      "digest": "ae7b805edb067fa7a048cb0cfafce7a5415d2d27169c5d5e49b3e87eb6c46696",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 1.516
+        },
+        {
+          "method": "map",
+          "ms": 1.48
+        },
+        {
+          "method": "reduce",
+          "ms": 1.172
+        },
+        {
+          "method": "forEach",
+          "ms": 1.178
+        },
+        {
+          "method": "some",
+          "ms": 1.163
+        },
+        {
+          "method": "every",
+          "ms": 1.054
+        },
+        {
+          "method": "find",
+          "ms": 0.773
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 21,
+      "after": 0,
+      "digest": "4aca2a6f896d21ee22c3a0ce008d1d33a08395ea19573fbec825a89f929cc96c",
+      "values": [
+        {
+          "method": "filter",
+          "ms": 2.517
+        },
+        {
+          "method": "map",
+          "ms": 2.154
+        },
+        {
+          "method": "reduce",
+          "ms": 2.043
+        },
+        {
+          "method": "forEach",
+          "ms": 2.126
+        },
+        {
+          "method": "some",
+          "ms": 2.02
+        },
+        {
+          "method": "every",
+          "ms": 2.044
+        },
+        {
+          "method": "find",
+          "ms": 1.494
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 22,
+      "after": 0,
+      "digest": "eb38806352acd4a7015b9be9208129adf5896f5c9fa90f7c74bbf6ae67834e04",
+      "values": [
+        {
+          "method": "map",
+          "ms": 2.782
+        },
+        {
+          "method": "reduce",
+          "ms": 2.167
+        },
+        {
+          "method": "forEach",
+          "ms": 2.086
+        },
+        {
+          "method": "some",
+          "ms": 2.023
+        },
+        {
+          "method": "every",
+          "ms": 2.09
+        },
+        {
+          "method": "find",
+          "ms": 1.616
+        },
+        {
+          "method": "filter",
+          "ms": 4.341
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 22,
+      "after": 0,
+      "digest": "95f17b9f7db6a46563ae6d785270910b373b5f82e5e37d928f2632e67a4a2c31",
+      "values": [
+        {
+          "method": "map",
+          "ms": 1.628
+        },
+        {
+          "method": "reduce",
+          "ms": 1.337
+        },
+        {
+          "method": "forEach",
+          "ms": 1.33
+        },
+        {
+          "method": "some",
+          "ms": 1.244
+        },
+        {
+          "method": "every",
+          "ms": 1.152
+        },
+        {
+          "method": "find",
+          "ms": 0.861
+        },
+        {
+          "method": "filter",
+          "ms": 1.087
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 23,
+      "after": 0,
+      "digest": "85308043f0202c9823a6ce148d61ad0f341d5bae7d572aec2b5905b05d8541c7",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 1.765
+        },
+        {
+          "method": "forEach",
+          "ms": 1.362
+        },
+        {
+          "method": "some",
+          "ms": 1.141
+        },
+        {
+          "method": "every",
+          "ms": 1.149
+        },
+        {
+          "method": "find",
+          "ms": 0.79
+        },
+        {
+          "method": "filter",
+          "ms": 1.088
+        },
+        {
+          "method": "map",
+          "ms": 1.043
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 23,
+      "after": 0,
+      "digest": "3d7de830ca5c6e7e56b2ff1b5845dc865579e495c875ad3ec683dee79b3c2b03",
+      "values": [
+        {
+          "method": "reduce",
+          "ms": 2.523
+        },
+        {
+          "method": "forEach",
+          "ms": 2.153
+        },
+        {
+          "method": "some",
+          "ms": 2.015
+        },
+        {
+          "method": "every",
+          "ms": 1.967
+        },
+        {
+          "method": "find",
+          "ms": 1.625
+        },
+        {
+          "method": "filter",
+          "ms": 1.923
+        },
+        {
+          "method": "map",
+          "ms": 1.802
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 24,
+      "after": 0,
+      "digest": "cc525293c75acdba562a1edc10ece049fd1efed029892125a1ee16a8dc9ffd3e",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 3.366
+        },
+        {
+          "method": "some",
+          "ms": 2.14
+        },
+        {
+          "method": "every",
+          "ms": 2.029
+        },
+        {
+          "method": "find",
+          "ms": 1.634
+        },
+        {
+          "method": "filter",
+          "ms": 1.932
+        },
+        {
+          "method": "map",
+          "ms": 1.961
+        },
+        {
+          "method": "reduce",
+          "ms": 2.17
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 24,
+      "after": 0,
+      "digest": "24faa4d2fad194625edad61a1211ee618d61045909b20fc770e012f1ccb2a910",
+      "values": [
+        {
+          "method": "forEach",
+          "ms": 1.571
+        },
+        {
+          "method": "some",
+          "ms": 1.373
+        },
+        {
+          "method": "every",
+          "ms": 1.157
+        },
+        {
+          "method": "find",
+          "ms": 0.79
+        },
+        {
+          "method": "filter",
+          "ms": 1.156
+        },
+        {
+          "method": "map",
+          "ms": 1.086
+        },
+        {
+          "method": "reduce",
+          "ms": 1.092
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 25,
+      "after": 0,
+      "digest": "393e9b0fa073a160e903b8a9669e42954f863863a56980beba5f9f189aaef0b0",
+      "values": [
+        {
+          "method": "some",
+          "ms": 1.493
+        },
+        {
+          "method": "every",
+          "ms": 1.334
+        },
+        {
+          "method": "find",
+          "ms": 0.804
+        },
+        {
+          "method": "filter",
+          "ms": 1.103
+        },
+        {
+          "method": "map",
+          "ms": 1.136
+        },
+        {
+          "method": "reduce",
+          "ms": 1.071
+        },
+        {
+          "method": "forEach",
+          "ms": 1.045
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 25,
+      "after": 0,
+      "digest": "67bcde19436db5b93df7412aa107e707599453a30c79990ed96bac6bb819d7fd",
+      "values": [
+        {
+          "method": "some",
+          "ms": 2.566
+        },
+        {
+          "method": "every",
+          "ms": 2.178
+        },
+        {
+          "method": "find",
+          "ms": 1.724
+        },
+        {
+          "method": "filter",
+          "ms": 2.126
+        },
+        {
+          "method": "map",
+          "ms": 2.016
+        },
+        {
+          "method": "reduce",
+          "ms": 1.906
+        },
+        {
+          "method": "forEach",
+          "ms": 1.83
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 26,
+      "after": 0,
+      "digest": "f1a0dd870c71e2ffa1656796c47be1bff0c1af1675303ee0f932b700e013c87b",
+      "values": [
+        {
+          "method": "every",
+          "ms": 2.52
+        },
+        {
+          "method": "find",
+          "ms": 3.017
+        },
+        {
+          "method": "filter",
+          "ms": 2.019
+        },
+        {
+          "method": "map",
+          "ms": 2.219
+        },
+        {
+          "method": "reduce",
+          "ms": 2.03
+        },
+        {
+          "method": "forEach",
+          "ms": 1.961
+        },
+        {
+          "method": "some",
+          "ms": 1.927
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 26,
+      "after": 0,
+      "digest": "a2794931a56828a15b3c3f784df8f6e17082efc299f4829cf66914bbdea32762",
+      "values": [
+        {
+          "method": "every",
+          "ms": 1.591
+        },
+        {
+          "method": "find",
+          "ms": 1.027
+        },
+        {
+          "method": "filter",
+          "ms": 1.128
+        },
+        {
+          "method": "map",
+          "ms": 1.146
+        },
+        {
+          "method": "reduce",
+          "ms": 1.182
+        },
+        {
+          "method": "forEach",
+          "ms": 1.114
+        },
+        {
+          "method": "some",
+          "ms": 1.854
+        }
+      ]
+    },
+    {
+      "version": "current",
+      "round": 27,
+      "after": 0,
+      "digest": "cd7483436044f462f47d37738be1d286dfa1976397c7c022c897e295bb2bb1ab",
+      "values": [
+        {
+          "method": "find",
+          "ms": 1.128
+        },
+        {
+          "method": "filter",
+          "ms": 1.295
+        },
+        {
+          "method": "map",
+          "ms": 1.168
+        },
+        {
+          "method": "reduce",
+          "ms": 1.494
+        },
+        {
+          "method": "forEach",
+          "ms": 1.243
+        },
+        {
+          "method": "some",
+          "ms": 1.263
+        },
+        {
+          "method": "every",
+          "ms": 1.02
+        }
+      ]
+    },
+    {
+      "version": "previous",
+      "round": 27,
+      "after": 0,
+      "digest": "c216db10b28ad83df4e1170bdb9be32ced988501f209a6a1c78377f75863b153",
+      "values": [
+        {
+          "method": "find",
+          "ms": 2.662
+        },
+        {
+          "method": "filter",
+          "ms": 2.15
+        },
+        {
+          "method": "map",
+          "ms": 2.053
+        },
+        {
+          "method": "reduce",
+          "ms": 2.215
+        },
+        {
+          "method": "forEach",
+          "ms": 2.089
+        },
+        {
+          "method": "some",
+          "ms": 1.958
+        },
+        {
+          "method": "every",
+          "ms": 1.86
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "method": "filter",
+      "previous": 2.081,
+      "previous95": 4.341,
+      "current": 1.14,
+      "current95": 1.787
+    },
+    {
+      "method": "map",
+      "previous": 2.101,
+      "previous95": 3.443,
+      "current": 1.168,
+      "current95": 2.565
+    },
+    {
+      "method": "reduce",
+      "previous": 2.138,
+      "previous95": 2.728,
+      "current": 1.182,
+      "current95": 1.765
+    },
+    {
+      "method": "forEach",
+      "previous": 2.089,
+      "previous95": 3.584,
+      "current": 1.216,
+      "current95": 1.617
+    },
+    {
+      "method": "some",
+      "previous": 2.111,
+      "previous95": 2.695,
+      "current": 1.163,
+      "current95": 1.569
+    },
+    {
+      "method": "every",
+      "previous": 2.09,
+      "previous95": 2.964,
+      "current": 1.152,
+      "current95": 1.591
+    },
+    {
+      "method": "find",
+      "previous": 1.7,
+      "previous95": 3.094,
+      "current": 0.804,
+      "current95": 1.185
+    }
+  ]
+}

@@ -29,6 +29,93 @@ async function grouped(host) {
   } finally { stop() }
 }
 
+async function scalarValues(host) {
+  let s, reads = 0
+  const stop = mount(host, () => {
+    s = store({ value: undefined })
+    function read() { reads++; return s.value }
+    return html`<b>${read}</b><i>前${read}后</i>`
+  })
+  try {
+    const b = host.querySelector('b'), i = host.querySelector('i')
+    const values = [undefined, 0, false, '', null, true, 8n, '<em>文本</em>', undefined]
+    let text
+    for (const [index, value] of values.entries()) {
+      s.value = value
+      await Promise.resolve()
+      const expected = String(value ?? '')
+      check(reads === 2 * (index + 1), '标量插值重复求值')
+      check(b.textContent === expected && i.textContent === '前' + expected + '后' && !host.querySelector('em'),
+        '独立或混合文本中的空值、数字或布尔值异常')
+      if (index === 1) text = b.firstChild
+      if (index > 1) check(text && text === b.firstChild, '空值切换移除了已有的文本节点')
+    }
+  } finally { stop() }
+}
+
+async function ownedText(host) {
+  let s, reads = 0, disposed = 0
+  const stop = mount(host, () => {
+    s = store({ label: '甲', unrelated: 1 })
+    return html`<p title=${() => s.unrelated}>${() => {
+      reads++
+      own(() => disposed++)
+      return s.label
+    }}</p>`
+  })
+  try {
+    s.unrelated++
+    await Promise.resolve()
+    check(reads === 1 && !disposed && host.textContent === '甲', '相邻属性错误地清理了有资源的文本')
+    s.label = '乙'
+    await Promise.resolve()
+    check(reads === 2 && disposed === 1 && host.textContent === '乙', '文本注册的资源没有随读取更新')
+  } finally { stop() }
+  check(disposed === reads, '文本注册的资源未随根卸载')
+}
+
+async function singleRead(host) {
+  let state, reads = 0, cleanups = 0, builds = 0
+  const stop = mount(host, () => {
+    state = store({ name: '甲', extra: '初始', nested: false, branch: false })
+    function project() {
+      reads++
+      const name = state.name
+      if (!state.branch) return name
+      builds++
+      own(() => cleanups++)
+      return html`<input .value=${name}><span>${() => state.nested ? html`<b>${() => state.extra}</b>` : name}</span>`
+    }
+    // The name is read before AND inside the branch. Both uses must be tracked.
+    return html`<section title=${() => state.name}><p>${project}</p>${() => state.extra}</section>`
+  })
+  try {
+    const p = host.querySelector('p'), text = p.firstChild
+    check(reads === 1 && p.textContent === '甲', '首次文本计算次数不为一')
+    state.name = '<b>乙</b>'
+    await Promise.resolve()
+    check(reads === 2 && text === p.firstChild && text.data === state.name && !p.firstElementChild,
+      '普通插值应原位更新文本节点，不能解析标签或重复求值')
+    state.branch = true
+    await Promise.resolve()
+    const editor = p.querySelector('input')
+    check(reads === 3 && builds === 1 && editor.value === state.name, '升级到子模板重复计算或丢失首值')
+    state.nested = true
+    state.extra = '更新'
+    await Promise.resolve()
+    check(reads === 3 && editor === p.querySelector('input') && p.querySelector('b').textContent === '更新',
+      '子模板或相邻槽更新使父分支重新求值')
+    state.name = '丙'
+    await Promise.resolve()
+    check(reads === 4 && builds === 2 && cleanups === 1 && p.querySelector('input').value === '丙',
+      '属性与子视图共享依赖时丢失更新')
+    state.branch = false
+    await Promise.resolve()
+    check(reads === 5 && cleanups === 2 && p.textContent === '丙' && !p.firstElementChild,
+      '子视图退回标量时清理或写回错误')
+  } finally { stop() }
+}
+
 async function promote(host) {
   let s, built = 0, closed = 0, nested = 0
   const stop = mount(host, () => {
@@ -245,6 +332,9 @@ export async function checkCold(report) {
   const host = document.createElement('div')
   for (const [fn, label] of [
     [grouped, '同源文本与属性共用一条订阅，未变更的节点不写入'],
+    [scalarValues, '数字、布尔值、空值和含标签的文本在独立与混合插值中原位切换'],
+    [ownedText, '文本绑定主动登记资源时只在自身更新或卸载时清理'],
+    [singleRead, '标量只读一次且原位更新，首次返回子视图后精确保留共享依赖'],
     [promote, '文本升级为独立分支、列表再回到文本，保留兄弟表单和清理顺序'],
     [fragment, '千行多根模板一次上树，深层游标、换引用及清空后两侧锚点正确'],
     [shape, '同一单元格切换静态文本、动态文本、嵌套模板和空值'],

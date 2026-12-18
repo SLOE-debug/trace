@@ -5,8 +5,21 @@ const list = Array.from({ length: 10000 }, (_, id) => ({ id, title: '工单' + i
 const desc = Object.getOwnPropertyDescriptor, attrs = desc(Element.prototype, 'attributes')
 // Install before module evaluation so cached intrinsics are observable too.
 let measuring = false
+let warmed = false
+audit.warmDescriptors = 0
+const NativeSet = window.Set
+audit.textSets = 0
+audit.refreshSets = 0
+let sets = 0
+window.Set = class extends NativeSet {
+  constructor(...args) {
+    super(...args)
+    if (measuring) sets++
+  }
+}
 Object.getOwnPropertyDescriptor = function (o, k) {
   if (measuring && o === list && typeof k !== 'symbol' && /^\d+$/.test(k)) audit.indexDescriptors++
+  if (warmed && o === list[9999]) audit.warmDescriptors++
   return desc(o, k)
 }
 const { each, html, mount, raw, store, subscriptions } = await import('../trace.js')
@@ -32,6 +45,15 @@ try {
   measuring = true
   s.list = list
   await Promise.resolve()
+  audit.textSets = sets
+  const last = s.list[9999]
+  warmed = true
+  for (let i = 0; i < 10000; i++) {
+    void last.title
+    void last.owner
+    void last.hours
+  }
+  warmed = false
   for (let i = 0; i < list.length; i++) if (raw(s.list[i]) !== list[i]) throw Error('下标读取不一致')
 } finally {
   measuring = false
@@ -47,8 +69,16 @@ audit.cells = host.querySelectorAll('div > *').length
 audit.subscriptions = subscriptions()
 const old = host.children[9999]
 observer.observe(host, { subtree: true, characterData: true, childList: true, attributes: true })
-s.list[9999].hours = 42
-await Promise.resolve()
+try {
+  measuring = true
+  sets = 0
+  s.list[9999].hours = 42
+  await Promise.resolve()
+  audit.refreshSets = sets
+} finally {
+  measuring = false
+  window.Set = NativeSet
+}
 audit.changed = observer.takeRecords().length
 observer.disconnect()
 if (old.lastElementChild.textContent !== '42') throw Error('最后一行更新失败')

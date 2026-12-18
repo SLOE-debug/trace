@@ -22,6 +22,9 @@ $driver = 'D:\tools\node_modules\playwright-core\index.mjs'
 node tests/chromium/checks.mjs $chrome $driver
 node tests/chromium/navigation.mjs $chrome $driver
 node tests/chromium/mesh.mjs $chrome $driver
+node tests/chromium/cold.mjs $chrome $driver
+node tests/chromium/selects.mjs $chrome $driver
+node tests/chromium/arrays.mjs $chrome $driver
 node tests/chromium/duel.mjs $chrome $driver
 node tests/chromium/play.mjs $chrome $driver
 node tests/chromium/examples.mjs $chrome $driver
@@ -33,7 +36,10 @@ node tests/chromium/practical.mjs $chrome $driver
 
 - `checks.mjs` 运行全部页面检查，再检查多值查询、中文编码、锚点、替换和路由释放。
 - `navigation.mjs` 检查五页互链、九个视口宽度、窄屏菜单与九项跑分，记录失败的网络请求。
-- `mesh.mjs` 用 Chrome 输入法合成事件、按键和表单操作核对真实页面。主动破坏五处 DOM，检查告警，再重复挂载并清理。
+- `mesh.mjs` 用 Chrome 输入法合成事件、按键和表单操作核对真实页面。逐帧检查子任务上下移动、按钮样式和滚动位置，主动破坏五处 DOM，检查告警，再重复挂载并清理。
+- `cold.mjs` 在严格内容安全策略下独立记录 10,000 行模板的克隆、订阅、文本写入、集合分配与属性描述符读取。探针不会加载到计时页面。
+- `arrays.mjs` 需要能用 Git 读取上版 `1b4cfc5`。七个方法分别在新的计算属性里遍历一万个数字，另一容器只把末项改成负数，页面结果必须从 0 变为 1。这样 `find`、`every` 和 `some` 也要读到末尾。每轮轮换方法顺序和内核先后，28 轮记录从写入到 DOM 更新的主线程用时。此项隔离数组本身的开销，不含对象字段跟踪或帧呈现。用 `node tests/chromium/arrays.mjs --check` 复核公开逐轮数据。加上原始输出目录，还会逐份比对 56 个开发者工具文件。
+- `selects.mjs` 先准备 500 个原生下拉框和 4,000 个选项，再单独计时绑定、更新和分批释放。默认 16 轮，可用 `SELECT_ROUNDS` 设置轮数。
 - `duel.mjs` 对照逐轮读数检查页面的中位数、P95、内存、体积、分布图、CPU 火焰图缩放和关闭后的订阅释放。
 - `play.mjs` 运行四份模板，测试输入合并、缩进、复制、重置与错误恢复。复制测试用内存接收文本，保留系统剪贴板。
 - `examples.mjs` 在浏览器直接加载 README、llms.txt、接入指南和绑定指南的第一个示例模块，验证勾选、改名、撤销、SVG 滑块和动态选项。

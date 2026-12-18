@@ -4,6 +4,7 @@ import { audit, read, sha } from './replay.mjs'
 import { stats, summarize } from './stats.mjs'
 import { markdown } from './markdown.mjs'
 import { variants } from './order.mjs'
+import { fourRuns } from './profile-runs.mjs'
 
 const timing = read('timing.json'), memory = read('memory.json')
 const sizes = read('sizes.json'), hot = read('hot.json')
@@ -49,10 +50,14 @@ for (const row of summary) {
     const times = batch.flatMap(s => s.times.map(input => ({ input })))
     row.typing = stats(times, ['input'])
   }
-  const profile = hot[row.engine + '-' + row.op]
-  row.hot = { n: profile.total, top: profile.self.slice(0, 5), stack: profile.stacks[0],
-    tree: trees[row.engine + '-' + row.op] }
+  row.hot = profileFor(row.engine, row.op)
 }
+function profileFor(engine, op) {
+  const id = engine + '-' + op, profile = hot[id]
+  return { n: profile.total, top: profile.self.slice(0, 5), stack: profile.stacks[0], tree: trees[id] }
+}
+const fourProfiles = fourRuns.flatMap(run => Object.keys(run.jobs).flatMap(op =>
+  run.engines.map(engine => ({ engine, op, hot: profileFor(engine, op) }))))
 const stress = cycles.runs.map(({ engine, group, rounds, baseline, detached }) => {
   const nodes = rounds.map(row => row.nodes - baseline.nodes)
   return {
@@ -64,10 +69,16 @@ const stress = cycles.runs.map(({ engine, group, rounds, baseline, detached }) =
   }
 })
 const cold = read('cold.json')
-const controls = cold.map(({ scheduling, rounds, reference, retries, summary }) =>
-  ({ scheduling, rounds, reference, retries: retries.length, summary }))
+const controls = cold.map(({ scheduling, rounds, reference, retries, summary, timings }) => ({
+  scheduling, rounds, reference, retries: retries.length,
+  summary: summary.map(row => {
+    const batch = timings.filter(r => r.key === row.key && r.op === row.op).sort((a, b) => a.round - b.round)
+    const series = { dom: batch.map(r => r.dom), present: batch.map(r => r.present) }
+    return { ...row, series }
+  })
+}))
 const observations = JSON.stringify({ timing, memory, sizes, hashes, evidence, cycles })
-const report = { at, chrome, stress, controls, coldSha: sha(JSON.stringify(cold)), versions, rounds, n: samples.length, rejected, summary,
+const report = { at, chrome, stress, controls, fourProfiles, coldSha: sha(JSON.stringify(cold)), versions, rounds, n: samples.length, rejected, summary,
   memoryRounds: memory.rounds, memoryN: memory.samples.length, memory: heapSummary(memory.samples),
   sizes, sha256: sha(observations), traces: Object.keys(hashes).length }
 writeFileSync(resolve(out, 'observations.json'), observations)

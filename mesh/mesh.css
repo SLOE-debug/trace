@@ -87,6 +87,8 @@ small, .lane-heading span, .task-actions span { color: var(--sub); font-size: 12
 .tile li[data-done] input[type="text"]:not(:focus) { text-decoration: line-through; color: var(--sub) }
 .tile select { padding-inline: 0; color: var(--sub); cursor: pointer; text-overflow: ellipsis }
 .mini-actions { display: flex }
+/* Hover and disabled state change places with their row. Keep feedback at the pointer. */
+.reorder { transition: none }
 .task-actions { padding-top: 4px; gap: 12px }
 .task-actions span { margin-left: auto }
 .no-cards { border: 1px dashed var(--line); text-align: center; padding: 24px; color: var(--muted); border-radius: 8px }

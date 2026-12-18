@@ -1,20 +1,34 @@
 import { stats } from './stats.mjs'
 
-export const cases = ['previous', 'trace', 'vue', 'previous3', 'trace3']
-export const reference = 'c37a16994a28658e1b3a4a9b87c5fc8ddc4071b2'
-export const original = '9cf1b8de89dfc03ab7132d52f4af787fbd8e98e49476316529de80f536f2ddd4'
+// Rotate all eight variants through the same positions in both directions.
+export const cases = ['trace', 'previous', 'vue', 'trace4', 'previous4', 'vue4', 'property', 'previousProperty']
+export const operations = ['mount1k', 'mount10k', 'update', 'heap']
+export const reference = '1b4cfc530f5594c84405489b79da988e94110ee3'
+export const original = '6837a62cb5d83ff390a48c33440fd7558b97c4ae2a9861c9c43fb4fc2f3e3275'
+
+export function workload(key, op) {
+  const wide = key.endsWith('4')
+  const large = op === 'mount10k' || op === 'heap'
+  return {
+    engine: key.startsWith('vue') ? 'vue' : 'trace',
+    group: wide ? (large ? 'fourLarge' : 'four') : (large ? 'large' : 'list'),
+    op: wide && op === 'update' ? 'update4' : op
+  }
+}
 
 export function coldStats({ timings, memory, rounds }) {
   const out = []
   for (const key of cases) {
     const rows = timings.filter(row => row.key === key)
     const heap = memory.filter(row => row.key === key)
-    for (const op of ['mount1k', 'mount10k']) {
+    for (const action of operations) {
+      if (action === 'heap') continue
+      const { op } = workload(key, action)
       const group = rows.filter(row => row.op === op)
       for (const data of [group, heap]) {
-        if (data.length !== rounds || data.some((row, i) => row.round !== i)) throw Error('冷挂载分组不全')
+        if (data.length !== rounds || data.some((row, i) => row.round !== i)) throw Error('分组不全 · ' + key + ' ' + op)
       }
-      const result = { key, op, ...stats(group, ['dom', 'present']) }
+      const result = { key, op, ...stats(group, ['dom', 'present', 'gc']) }
       if (op === 'mount10k') {
         const metrics = heap.map(row => ({
           peak: row.peak, steady: row.steady.heap, idle: row.idle.heap

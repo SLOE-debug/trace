@@ -11,10 +11,10 @@ function pairs(rows, metric) {
     const values = row.series[metric], ratios = values.map((v, i) => v / vue[i])
     return html`<span>${names[row.engine]} · ${ratios.filter(r => r < 1).length} / ${vue.length} 轮用时较少，同轮耗时比中位数 ${(100 * rank(ratios, .5)).toFixed(1)}%</span>`
   })}</p>
-  <p>每轮先除以该轮 Vue 3 耗时，再取中位数。主表末列先分别取分位数再相除，两种算法可能得出不同方向。很小的差值也可能来自计时波动。</p>`
+  <p>每轮先除以该轮 Vue 3 耗时，再取中位数。如果先分别取分位数再比较，排序可能不同。很小的差值也可能来自计时波动。</p>`
 }
 
-function samples(rows, metric) {
+export function samples(rows, metric) {
   const first = rows[0].series[metric]
   const values = rows.flatMap(r => r.series[metric])
   const min = Math.min(0, ...values), max = Math.max(0, ...values)

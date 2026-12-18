@@ -1,6 +1,6 @@
 # Trace
 
-由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **4,092 B**，没有运行时依赖。
+由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **4,603 B**，没有运行时依赖。
 
 [联动沙盘](https://sloe-debug.github.io/trace/mesh/) · [Vue 3 与 SolidJS 对照](https://sloe-debug.github.io/trace/bench/duel/) · [在线游乐场](https://sloe-debug.github.io/trace/play/) · [工单工作台](https://sloe-debug.github.io/trace/) · [实战示例](https://sloe-debug.github.io/trace/lab/) · [性能测试](https://sloe-debug.github.io/trace/bench/) · [在 StackBlitz 运行](https://stackblitz.com/github/SLOE-debug/trace?startScript=dev) · [部署指南](DEPLOY.md)
 
@@ -99,6 +99,16 @@ const unmount = mount(document.querySelector('#app'), () => {
 
 模板里的 `ref=${el => el.focus()}` 在节点插入后运行一次，可以返回清理函数。`boundary(render, fallback)` 把渲染错误限制在本区域。`createTrace('left')` 创建独立编辑器，同一域内使用它自己的 `store`、`tx`、`history`、`undo` 和 `redo`。详见 [示例和适用范围](docs/practical.md)。
 
+### 文本与数组的更新范围
+
+普通标题直接写成 `<span>${() => row.title}</span>`。每次执行绑定只求值一次。模板用现有的绑定数组暂存这次读取的来源与键，普通文本把依赖交给所在行，不单独创建分支对象或依赖集合。只有返回子视图或登记清理操作时才保留独立作用域。相邻字段变化时，正在编辑的子表单可以保留焦点和输入值。
+
+`for…of`、`values`、`filter`、`map`、`reduce`、`forEach`、`some`、`every` 和 `find` 对数组元素及其顺序使用一个迭代键。新增、删除、替换、重排或改长度会让遍历重新计算。即使 `some` 或 `find` 提前命中，替换后面的元素也会触发重算。回调只追踪实际读到的对象字段。单独读取 `rows[0]` 的观察者仍只关心该位置。可查看[依赖键测试](tests/collection.test.mjs)、[浏览器七项对照](https://sloe-debug.github.io/trace/bench/duel/#arrays)和[逐轮数据](bench/pulse/arrays.json)。
+
+同一个观察者重复读取同一对象的同一字段时，依赖中只记一次。少量字段直接在数组里查重。像 `Object.values(board.items)` 这样读取很多字段的情况，到第 32 个不同的键时，内核会把这条依赖中的键转入可复用的 `Set`，避免在长数组里反复扫描。
+
+[真实模板](tests/chromium/vue/trace-view.js)和[四列对照](https://sloe-debug.github.io/trace/bench/duel/#cold)使用同样的普通写法。属性写入与手写原生行单列展示。
+
 ### 共享引用与双向绑定
 
 把同一个成员、卡片或数组放进多个容器，修改任何一个代理，所有读过对应字段的组件都会更新。每个容器仍独立记录写入路径。要一次撤销跨面板操作，让三个容器属于同一个 `createTrace()`。直接改原始数据会绕过通知。
@@ -122,7 +132,7 @@ const stop = mount(document.querySelector('#app'), () => mirror)
 
 ### 选择列表键
 
-数组的 `for…of` 和 `.values()` 共同追踪成员与顺序，单独读 `rows[i]` 仍按下标追踪。列表从空变为非空时一次性插入整批行。模板仅在首次使用时记录绑定位置，克隆时按相对位置移动游标。绑定文本的函数应只读取数据，避免在其中做写入或请求。同一模板中的其他字段更新时，函数也可能再次执行。
+列表从空变为非空时一次性插入整批行。模板仅在首次使用时记录绑定位置，克隆时按相对位置移动游标。绑定文本的函数应只读取数据，避免在其中做写入或请求。同一模板中的其他字段更新时，函数也可能再次执行。
 
 - `each(read, item => item.id, render)` 让节点跟随工单。浏览器支持 `moveBefore` 时原子移动已挂载的同级节点，能保留焦点和选区。新建节点和不支持该方法的浏览器使用 `before`。后者仍复用节点，移动时浏览器可能重置焦点。
 - `each(read, (_, index) => index, render)` 让节点固定在位置上。同一模板交换数据时，只重绑变化的位置。适合只读排名等按位置呈现的内容。行内未绑定的输入、焦点等也会留在原位置，工单编辑默认按编号复用。
@@ -158,6 +168,7 @@ const stop = mount(document.querySelector('#app'), () => mirror)
 ```powershell
 node --test tests/*.test.mjs
 node tests/chromium/vue/check.mjs
+node tests/chromium/arrays.mjs --check
 ```
 
 体积测量单独使用项目外的 Terser 5.51.4。测量脚本只在内存中压缩，不改源码，也不参与运行。传入本机测量工具的入口路径即可复测。
@@ -166,18 +177,18 @@ node tests/chromium/vue/check.mjs
 node tests/size.mjs "D:\tools\node_modules\terser\main.js"
 ```
 
-使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。脚本默认检查 3.8 KiB 目标（3,891 B）。本版高出该目标 201 B，默认检查会报错。与本轮 3,900 B 目标相差 192 B。命令末尾加 `--hard` 可单独核对 4 KiB 硬上限，目前余 4 B。两种检查都会拒绝内核导入其他模块，也会核对插件各自的限制。
+使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。本版内核为 4.50 KiB，保留了标准属性描述符、完整的字段去重和数组迭代追踪。脚本沿用原预算，默认检查 3.8 KiB（3,891 B），加 `--hard` 检查 4 KiB（4,096 B）。本版分别超出 712 B 和 507 B，两项检查都会返回非零退出码。脚本还会检查内核是否导入其他模块，以及各插件的独立体积。
 
 | 文件 | 压缩后再 gzip | 作用 |
 | --- | ---: | --- |
-| `trace.js` | **4,092 B** | 独立内核，硬上限 4,096 B |
+| `trace.js` | **4,603 B** | 独立内核，超过原 4 KiB 预算 507 B |
 | `plugins/bind.js` | 1,427 B | 双向绑定、动态选项与输入法保护 |
 | `plugins/sync.js` | 837 B | 异步乐观更新和按字段回滚 |
 | `plugins/persist.js` | 959 B | 本机保存和跨标签页同步 |
 | `plugins/router.js` | 466 B | 双向 URL 参数和浏览历史 |
 | `plugins/form.js` | 417 B | 文本草稿和字段校验 |
 
-内核加表中五个插件合计 **8,198 B**。直接给可读文件做 gzip 合计 **13,325 B**。详见[逐文件体积和对照组](https://sloe-debug.github.io/trace/bench/duel/#packages)。
+内核加表中五个插件合计 **8,709 B**。直接给可读文件做 gzip 合计 **14,654 B**。详见[逐文件体积和对照组](https://sloe-debug.github.io/trace/bench/duel/#packages)。
 
 类型检查只需单独的 TypeScript 工具，页面运行时无需安装。下例同时验证普通 JS 和 TS 的编辑器提示。
 

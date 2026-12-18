@@ -6,8 +6,9 @@ const number = value => value.toLocaleString('zh-CN')
 const ms = value => value.toFixed(3)
 const modes = { default: '系统默认', performance: '限定性能核' }
 const versions = {
-  previous: '上版 Trace', trace: '本次 Trace', vue: 'Vue 3',
-  previous3: '上版 Trace · 三段文本', trace3: '本次 Trace · 三段文本'
+  trace: 'Trace · 普通插值', previous: '上版 Trace · 普通插值', vue: 'Vue 3 · 标题',
+  trace4: 'Trace · 四列全动态', previous4: '上版 Trace · 四列全动态', vue4: 'Vue 3 · 四列全动态',
+  property: 'Trace · 属性对照', previousProperty: '上版 Trace · 属性对照'
 }
 
 export function markdown(report) {
@@ -62,19 +63,26 @@ export function markdown(report) {
         ms(row(op, 'vue').dom) + ' ms', row(op).dom < goal ? '是' : '否']),
     ['万行观测峰值 · 中位数', '< 18 MB', heap(large('trace').peak) + ' MB', heap(large('vue').peak) + ' MB',
       large('trace').peak < 18e6 ? '是' : '否'],
-    ['内核压缩后 gzip', '≤ 3,900 B', bytes(core), '—', core <= 3900 ? '是' : '否']
+    ['内核压缩后 gzip · 原目标', '≤ 3,900 B', bytes(core), '—', core <= 3900 ? '是' : '否']
   ])
   section('### 同机新旧版对照')
   const ref = report.controls[0].reference
   section(`[上版 ${ref.slice(0, 7)}](https://github.com/SLOE-debug/trace/tree/${ref})、本次内核和 Vue 轮换运行。各组都在新页面中首次挂载，从生成数据开始计时。每个单元格为 **中位数 / P95**。这组读数独立于主表。调度不同的结果分开看。`)
-  section('原对照通过 .textContent 更新标题，通过 selector 更新选中，负责人和工时固定。加测模板把标题、负责人和工时都改成动态文本，单独检验合并订阅的效果。两种模板都以响应式编号作为行键。')
+  section('主表直接运行 [普通标题插值与选中态](https://github.com/SLOE-debug/trace/blob/main/tests/chromium/vue/trace-view.js)。四列全动态组的工单号、标题、负责人和工时都可改，工单号与固定行键分开。Vue 的 v-memo 包含所有可变字段和选中态。只有单列属性对照使用 .textContent。')
+  section('更新操作在千行中每隔 10 行修改一次，共改 100 个标题或 400 个单元格。计时结束后核对每一行的四个值、顺序、选中态和原始节点身份。峰值为万行操作全程观测值。')
   for (const { scheduling, summary, rounds, retries } of report.controls) {
     section(`#### ${modes[scheduling]} · 每组 ${rounds} 轮 · 缺帧重录 ${retries} 次`)
-    table(['方案', '千行写入 · ms', '万行写入 · ms', '万行呈现 · ms', '观测峰值 · MB', '挂载后 · MB', '万行订阅'], Object.entries(versions).map(([key, label]) => {
+    function wins(a, b, op) {
+      const times = key => summary.find(s => s.key === key && s.op === op).series.dom
+      const other = times(b)
+      return times(a).filter((ms, i) => ms < other[i]).length + '/' + rounds
+    }
+    section(`按同轮 DOM 写入时间逐对比较。万行普通标题比同版属性写入快 ${wins('trace', 'property', 'mount10k')} 轮。四列全动态时，Trace 挂载万行比 Vue 快 ${wins('trace4', 'vue4', 'mount10k')} 轮，更新 400 格快 ${wins('trace4', 'vue4', 'update4')} 轮。分开取中位数和逐轮比较可能得出不同的排序。`)
+    table(['方案', '千行写入 · ms', '万行写入 · ms', '万行呈现 · ms', '更新写入 · ms', '更新呈现 · ms', '万行写入期回收 · ms', '观测峰值 · MB', '挂载后 · MB', '万行订阅'], Object.entries(versions).map(([key, label]) => {
       const sample = op => summary.find(s => s.key === key && s.op === op)
-      const r = sample('mount10k')
+      const r = sample('mount10k'), update = sample(key.endsWith('4') ? 'update4' : 'update')
       return [label, pairs(sample('mount1k'), 'dom'), pairs(r, 'dom'), pairs(r, 'present'),
-        pairs(r, 'peak', heap), pairs(r, 'steady', heap), r.subscriptions == null ? '—' : number(r.subscriptions)]
+        pairs(update, 'dom'), pairs(update, 'present'), pairs(r, 'gc'), pairs(r, 'peak', heap), pairs(r, 'steady', heap), r.subscriptions == null ? '—' : number(r.subscriptions)]
     }))
   }
   section('## DOM 写入')
@@ -96,6 +104,10 @@ export function markdown(report) {
     const { n, top } = row(op).hot
     return [scenarios[op], n, top.map(([name, count]) => name + ' × ' + count).join('、')]
   }))
+  const fourTitles = { four1k: '挂载千行', four10k: '挂载万行', update4: '更新 400 格' }
+  table(['四列全动态', '方案', '总样本', '自身命中最多的五项及样本数'], report.fourProfiles.map(({ op, engine, hot }) =>
+    [fourTitles[op], engine === 'trace' ? 'Trace' : 'Vue 3', hot.n,
+      hot.top.map(([name, count]) => name + ' × ' + count).join('、')]))
   section('模板第一次解析后只执行相对节点移动与绑定指令。文本和属性由同一观察者更新，有子视图或清理动作的槽位单独保留作用域。数组迭代记录一个顺序依赖，直接按下标读取仍逐项追踪。空列表的首批行经 DocumentFragment 一次插入。')
   section('## 整页 JS 堆')
   section(`内存每组 ${report.memoryRounds} 轮，单位 MB，每 MB 为一百万字节。峰值为 **中位数 / P95**，其他列为两次强制回收后的中位数。峰值来自 DevTools 计数器和各阶段读数，可能漏掉采样间的瞬时峰值，未包含浏览器全部进程和 GPU。`)
@@ -114,7 +126,7 @@ export function markdown(report) {
   table(['方案', '文件', '原文件 gzip', '统一压缩后 gzip'], report.sizes.rows.map(r => [
     r.engine === 'trace' ? 'Trace' : 'Vue 组合', r.file.split('/').at(-1), bytes(r.gzip), bytes(r.minGzip)
   ]))
-  section(`各模块分别做 Terser 模块压缩和 gzip 级别 9。Trace 加 5 个插件合计 **${bytes(total('trace', 'minGzip'))}**，Vue 运行时加 Pinia 和 Vue Router 合计 **${bytes(total('vue', 'minGzip'))}**。直接给托管文件做 gzip 分别为 **${bytes(total('trace', 'gzip'))}** 和 **${bytes(total('vue', 'gzip'))}**。Trace 内核距 4 KiB 硬上限还余 ${bytes(4096 - core)}。`)
+  section(`各模块分别做 Terser 模块压缩和 gzip 级别 9。Trace 加 5 个插件合计 **${bytes(total('trace', 'minGzip'))}**，Vue 运行时加 Pinia 和 Vue Router 合计 **${bytes(total('vue', 'minGzip'))}**。直接给托管文件做 gzip 分别为 **${bytes(total('trace', 'gzip'))}** 和 **${bytes(total('vue', 'gzip'))}**。本轮保留标准语法与普通插值，内核比原先 4 KiB 的预算${core > 4096 ? '多' : '少'} ${bytes(Math.abs(4096 - core))}。`)
   section('Trace 的绑定、异步回滚、本地存储、路由和表单可以单独导入。Vue 运行时包含 v-model，Pinia 提供状态管理，Vue Router 提供路由。两套功能范围不同，Vue 侧未加第三方持久化、校验或网络库。路由只参与体积测量。')
   section('## 往期 SolidJS 对照')
   section('2026 年 12 月 14 日的独立测量保留在[原验收记录](../../docs/verification.md)。前五项为 1,000 行不可变数据的 DOM 更新中位数，单位 ms。选中一列只测一万个判断，单位 μs，与上面真实万行列表切换的范围不同。')

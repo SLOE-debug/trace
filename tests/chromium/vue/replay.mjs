@@ -8,6 +8,7 @@ import { variants, order, engines } from './order.mjs'
 import { gcOverlap } from './gc.mjs'
 import { flameTree } from './stacks.mjs'
 import { groups } from './workload.js'
+import { profileRuns } from './profile-runs.mjs'
 import { frameResults } from './stats.mjs'
 
 const dir = resolve(process.env.OUT_DIR)
@@ -124,13 +125,13 @@ export function audit(timing, memory, sizes, hot, cycles) {
   checkMemory(memory, hashes)
   assert.equal(cycles.chrome, timing.chrome)
   checkCycles(cycles, hashes)
-  for (const [group, ops] of Object.entries(groups)) for (const op of ops) for (const engine of variants(group)) {
+  for (const run of profileRuns) for (const op of Object.keys(run.jobs)) for (const engine of run.engines) {
     const id = engine + '-' + op
     const profile = artifact(id + '.cpuprofile')
     const trace = replay('profile-' + id, hashes)
     assert.equal(profile.samples.length, profile.timeDeltas.length)
     assert.ok(profile.samples.length >= hot[id].total && hot[id].total > 0)
-    trees[id] = flameTree(profile, trace, hot[id], group === 'large' ? 6 : group === 'form' ? 70 : 30)
+    trees[id] = flameTree(profile, trace, hot[id], run.n)
   }
   for (const engine of engines) for (const phase of ['large', 'idle']) {
     const { snapshot, nodes, edges } = artifact(engine + '-' + phase + '.heapsnapshot')

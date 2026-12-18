@@ -24,12 +24,13 @@ const unmount = mount(document.querySelector('#app'), () => {
 ## 编写规则
 - store 只深度代理普通对象和数组。请从代理读写。Date、Map、Set、函数、DOM 等按原值透传。
 - 把同一个原始对象或数组交给不同 store，会共享通知。跨容器比较身份时用 raw(a) === raw(b)。
+- filter、map、reduce、forEach、some、every、find 共用数组迭代键。回调读取的对象字段仍单独追踪。
 - 直接改原始对象不会通知。数组的 indexOf、lastIndexOf、includes 可以传原对象或任一入口的代理。
 - 多个位置引用同一个对象时，从要记录的入口写入。持有的别名按最近读取路径记录，搬移后会找新路径。
 - 计算值用对象字面量 get 属性，保持纯函数。不要在 getter 内启动请求、写状态或创建 effect。
 - effect(fn) 立即运行，自动收集同步读取。可返回清理函数，重跑前和退出作用域时执行。
 - 在 mount、条件分支或行渲染中创建局部 store。离开页面时调用 unmount()。
-- 动态文本使用 ${() => state.title}。直接传入字符串或数字只写一次。不要拼接 HTML。
+- 动态文本使用 ${() => state.title}。标量绑定每次执行只求值一次。直接传入字符串或数字只写一次。不要拼接 HTML。
 - 支持 class="card ${() => s.open ? 'on' : ''}" 和 style="width: ${() => s.width}px"。
 - 布尔属性用 ?disabled=${() => s.busy}，DOM 属性用 .value=${() => s.text}。
 - 事件用 @input=${e => s.text = e.target.value}。ref=${el => el.focus()} 在挂载后调用一次。

@@ -94,7 +94,7 @@ function detail(state, report) {
     </table></div>
     <p>各项单独取分位数，阶段可能重叠，请勿相加。${typing ? '单次输入计到 DOM 写完。' : ''}</p>
     ${distribution(rows, state)}
-    ${flames(rows, state.op)}
+    ${flames(rows, scenarios[state.op])}
     ${list(ids, id => cpu(rows, id))}
   </div>`
 }

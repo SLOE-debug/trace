@@ -22,7 +22,10 @@ for (const [file, limit] of Object.entries(limits)) {
   const { code } = await minify(source, { module: true })
   const bytes = gzipSync(code, { level: 9 }).length
   console.log(file.padEnd(22), bytes, '/', limit, 'B')
-  if (file === 'trace.js' && bytes > preferred)
-    console.warn('内核超出 3.8 KiB 目标', bytes - preferred, 'B，距 4 KiB 硬上限余', hard - bytes, 'B')
+  if (file === 'trace.js' && bytes > preferred) {
+    const delta = bytes - hard
+    console.warn('内核超出 3.8 KiB 目标', bytes - preferred, 'B。原 4 KiB 预算',
+      delta > 0 ? '超出' : '剩余', Math.abs(delta), 'B')
+  }
   if (bytes > limit) process.exitCode = 1
 }

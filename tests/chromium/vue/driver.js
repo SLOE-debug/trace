@@ -1,6 +1,7 @@
-import { apply, data } from './workload.js'
+import { apply, data, fourColumns } from './workload.js'
 import { verify } from './verify.js'
-const api = await import(['?trace', '?native'].includes(location.search) ? './trace-view.js' : './vue-view.js')
+const views = { '?trace': './trace-view.js', '?native': './native-view.js', '?vue': './vue-view.js', '?pinia': './vue-view.js' }
+const api = await import(views[location.search])
 const root = document.querySelector('main')
 const frame = () => new Promise(requestAnimationFrame)
 let app, group, kind, originals, weak
@@ -17,11 +18,12 @@ function dispose() {
 async function prepare(params) {
   dispose()
   group = params.group
-  kind = root.className = group === 'form' ? 'form' : ['fanout', 'deep'].includes(group) ? 'cards' : 'list'
+  kind = root.className = fourColumns(group) ? 'four'
+    : group === 'form' ? 'form' : ['fanout', 'deep'].includes(group) ? 'cards' : 'list'
   if (!params.op.startsWith('mount')) {
     mount()
     await api.flush()
-    if (params.verify && ['pairs', 'swap', 'sort', 'reverse', 'update', 'select'].includes(params.op))
+    if (params.verify && ['pairs', 'swap', 'sort', 'reverse', 'update', 'update4', 'select'].includes(params.op))
       originals = Array.from(root.children)
   }
 }

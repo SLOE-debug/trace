@@ -11,8 +11,8 @@ function taskRow(ctx, card, task) {
     <input type="text" aria-label="子任务标题" ref=${field(ctx, task, 'title', '编辑子任务')}>
     ${ownerField(ctx, task, '子任务负责人')}
     <div class="mini-actions">
-      <button title="上移" ?disabled=${() => index() === 0} @click=${() => taskMove(card, task, -1)}>${icon('up')}</button>
-      <button title="下移" ?disabled=${() => index() === card.subtasks.length - 1} @click=${() => taskMove(card, task, 1)}>${icon('down')}</button>
+      <button class="reorder" title="上移" ?disabled=${() => index() === 0} @click=${() => taskMove(card, task, -1)}>${icon('up')}</button>
+      <button class="reorder" title="下移" ?disabled=${() => index() === card.subtasks.length - 1} @click=${() => taskMove(card, task, 1)}>${icon('down')}</button>
       <button title="删除子任务" @click=${() => taskRemove(card, task)}>${icon('close')}</button>
     </div>
   </li>`
@@ -27,7 +27,7 @@ function tile(ctx, lane, card) {
         <span>PB-${card.id}</span>${() => active() ? '编辑中' : '编辑'}
       </button>
       <span class="person">${() => card.owner.name}</span>
-      <button class="tiny" title="列内置顶" ?disabled=${() => lane.cards[0] === card}
+      <button class="tiny reorder" title="列内置顶" ?disabled=${() => lane.cards[0] === card}
         @click=${() => actions.top(lane, card)}>${icon('up')}</button>
     </div>
     <input class="inline-title" type="text" aria-label="看板标题 PB-${card.id}"

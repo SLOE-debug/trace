@@ -1,9 +1,10 @@
 import { createApp, reactive, nextTick } from 'vue'
 import { render as list } from './list.js'
+import { render as four } from './four.js'
 import { render as cards } from './cards.js'
 import { render as form } from './form.js'
 
-const views = { list, cards, form }
+const views = { list, four, cards, form }
 const pin = location.search === '?pinia' && await import('pinia')
 export const flush = nextTick
 export function create(el, kind, data) {

@@ -9,6 +9,10 @@ const templates = {
     :data-id="r.id" :data-current="r.id === s.current ? '' : null">
     <span>{{r.id}}</span><span>{{r.title}}</span><span>{{r.owner}}</span><span>{{r.hours}}</span>
   </div>`,
+  four: `<div v-for="r in s.rows" :key="r.id" v-memo="[r.code, r.title, r.owner, r.hours, r.id === s.current]"
+    :data-id="r.id" :data-current="r.id === s.current ? '' : null">
+    <span>{{r.code}}</span><span>{{r.title}}</span><span>{{r.owner}}</span><span>{{r.hours}}</span>
+  </div>`,
   cards: `<div v-for="c in s.rows" :key="c.id" :data-id="c.id">
     <span>{{c.owner.name}}</span><span v-for="t in c.tasks" :key="t.id" :data-task="t.id">{{t.title}} {{t.owner.name}}</span>
   </div>`,
@@ -41,7 +45,7 @@ function sources() {
       mode: 'module', prefixIdentifiers: true, hoistStatic: true, cacheHandlers: true, isProd: true
     }).code
   }
-  for (const file of ['workload', 'trace-view', 'vue-view', 'verify', 'driver']) {
+  for (const file of ['workload', 'trace-view', 'trace-app', 'native-view', 'vue-view', 'verify', 'driver']) {
     result[file + '.js'] = readFileSync(new URL(file + '.js', import.meta.url), 'utf8')
   }
   for (const key of ['vue', 'pinia']) result[key + '.js'] = readFileSync(resolve(modules, packages[key]), 'utf8')

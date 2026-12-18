@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs'
 import { groups } from './workload.js'
 import { markdown } from './markdown.mjs'
 import { variants, rotate } from './order.mjs'
-import { cases, coldStats, original, reference } from './cold-stats.mjs'
+import { cases, coldStats, operations, original, reference, workload } from './cold-stats.mjs'
+import { property } from './cold-views.mjs'
+import { fourRuns } from './profile-runs.mjs'
 
 const load = file => readFileSync(new URL('../../../' + file, import.meta.url))
 const sha = value => createHash('sha256').update(value).digest('hex')
@@ -28,12 +30,20 @@ for (const { file, sha256 } of sizes.rows.filter(r => r.engine === 'trace'))
 const controls = JSON.parse(load('bench/duel/cold.json'))
 assert.deepEqual(controls.map(c => c.scheduling), ['default', 'performance'])
 assert.equal(report.coldSha, sha(load('bench/duel/cold.json')))
-assert.deepEqual(report.controls, controls.map(({ scheduling, rounds, reference, retries, summary }) =>
-  ({ scheduling, rounds, reference, retries: retries.length, summary })))
+assert.equal(report.controls.length, controls.length)
+for (const [i, { scheduling, rounds, reference, retries, summary, timings }] of controls.entries()) {
+  const { summary: rows, ...header } = report.controls[i]
+  assert.deepEqual(header, { scheduling, rounds, reference, retries: retries.length })
+  assert.deepEqual(rows.map(({ series, ...row }) => row), summary)
+  for (const { key, op, series } of rows) {
+    const records = timings.filter(r => r.key === key && r.op === op)
+    for (const metric of ['dom', 'present']) {
+      assert.equal(series[metric].length, rounds)
+      for (const r of records) assert.equal(series[metric][r.round], r[metric])
+    }
+  }
+}
 const originalView = load('tests/chromium/vue/trace-view.js')
-const expectedView = originalView.toString()
-  .replace('<span .textContent=${() => r.title}></span>', '<span>${() => r.title}</span>')
-  .replace('${r.owner}', '${() => r.owner}').replace('${r.hours}', '${() => r.hours}')
 for (const c of controls) {
   assert.equal(c.chrome, report.chrome)
   assert.deepEqual(c.versions, sizes.versions)
@@ -41,19 +51,21 @@ for (const c of controls) {
   assert.equal(c.reference, reference)
   assert.equal(c.trace, sha(load('trace.js')))
   assert.equal(c.view, sha(originalView))
-  assert.equal(c.triple, sha(expectedView))
-  assert.ok(c.rounds >= 20 && c.rounds % 10 === 0)
-  assert.equal(c.timings.length, c.rounds * cases.length * 2)
+  assert.equal(c.property, sha(property))
+  assert.ok(c.rounds >= 20 && c.rounds % (cases.length * 2) === 0)
+  assert.equal(c.timings.length, c.rounds * cases.length * (operations.length - 1))
   assert.equal(c.memory.length, c.rounds * cases.length)
   for (let i = 0; i < c.rounds; i++) {
     const order = Math.floor(i / cases.length) % 2 ? cases.toReversed() : cases
-    for (const [j, op] of ['mount1k', 'mount10k', 'heap'].entries()) {
-      const group = op === 'heap' ? c.memory : c.timings.filter(r => r.op === op)
+    for (const [j, op] of operations.entries()) {
+      const group = op === 'heap' ? c.memory : c.timings.filter(r => r.action === op)
       assert.deepEqual(group.filter(r => r.round === i).map(r => r.key), rotate(order, i + j))
     }
   }
   for (const r of c.timings) {
-    assert.equal(r.rows, r.op === 'mount1k' ? 1000 : 10000)
+    assert.equal(r.rows, r.op === 'mount10k' ? 10000 : 1000)
+    assert.ok(Number.isFinite(r.gc) && r.gc >= 0 && r.gc <= r.dom)
+    assert.equal(r.op, workload(r.key, r.action).op)
     assert.ok(r.present >= r.paintEnd && r.paintEnd >= r.dom)
   }
   for (const r of c.memory) {
@@ -81,6 +93,13 @@ function checkTree([name, n, children]) {
   const sub = children.reduce((sum, item) => sum + checkTree(item), 0)
   assert.ok(sub <= n, name)
   return n
+}
+assert.equal(report.fourProfiles.length, 6)
+for (const run of fourRuns) for (const op of Object.keys(run.jobs)) for (const engine of run.engines) {
+  const id = engine + '-' + op
+  const { hot } = report.fourProfiles.find(row => row.op === op && row.engine === engine)
+  assert.ok(evidence[id + '.cpuprofile'] && hashes['profile-' + id])
+  assert.equal(checkTree(hot.tree), hot.n)
 }
 for (const [group, ops] of Object.entries(groups)) for (const op of ops) for (const engine of variants(group)) {
   const match = r => r.engine === engine && r.op === op
@@ -132,4 +151,4 @@ for (const { group, engine, rounds, baseline, name, detached } of cycles.runs) {
   assert.equal(row.last, rounds.at(-1).nodes - baseline.nodes)
 }
 assert.equal(markdown(report), load('bench/duel/RESULTS.md').toString(), '报告与逐轮汇总不符')
-console.log('逐轮数据复算通过', { cells, timings: report.n, memory: matched, profiles: report.summary.length })
+console.log('逐轮数据复算通过', { cells, timings: report.n, memory: matched, profiles: report.summary.length + report.fourProfiles.length })

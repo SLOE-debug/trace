@@ -34,6 +34,6 @@ export function evidence(report) {
       <a href="https://github.com/SLOE-debug/trace/tree/main/tests/chromium/vue" rel="noopener">复测源码</a>
       <a href="../report/">历史渲染报告</a>
       <a href="../../mesh/">联动沙盘</a></div>
-    <p class="note">已复核 ${report.traces.toLocaleString('zh-CN')} 份 DevTools 记录。逐轮数据 SHA-256 <code>${report.sha256}</code></p>
+    <p class="note">主表已复核 ${report.traces.toLocaleString('zh-CN')} 份 DevTools 记录。逐轮数据 SHA-256 <code>${report.sha256}</code></p>
   </section>`
 }

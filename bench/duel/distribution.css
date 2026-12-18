@@ -19,3 +19,7 @@
 .rounds th[scope=row] { color: var(--sub) }
 .rounds thead { position: sticky; top: 0 }
 .rounds tbody tr:hover { background: var(--selection) }
+.cold-pairs .controls { padding: 12px 0; gap: 8px 16px }
+.cold-pairs .distribution { color: var(--ink) }
+.cold-pairs .distribution p { color: var(--sub) }
+.cold-pairs .rounds :is(th, td) { height: 32px; padding: 4px 8px; font-size: 12px }

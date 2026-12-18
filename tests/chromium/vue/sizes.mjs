@@ -11,9 +11,9 @@ const out = resolve(process.env.OUT_DIR)
 const files = ['trace.js', ...['bind', 'sync', 'persist', 'router', 'form'].map(n => 'plugins/' + n + '.js')]
 const gzip = bytes => gzipSync(bytes, { level: 9 }).length
 const inputs = ['bench/row.js', 'tests/chromium/browser.mjs', 'tests/chromium/timing.mjs',
-  ...['fixtures.mjs', 'workload.js', 'driver.js', 'verify.js', 'trace-view.js', 'vue-view.js',
-  'order.mjs', 'run.mjs', 'memory.mjs', 'memory-sample.mjs', 'profile.mjs', 'heap.mjs', 'cycles.mjs',
-  'stats.mjs', 'cold.mjs', 'cold-stats.mjs', 'cold-report.mjs'].map(file => 'tests/chromium/vue/' + file)]
+  ...['fixtures.mjs', 'workload.js', 'driver.js', 'verify.js', 'trace-view.js', 'trace-app.js', 'native-view.js', 'vue-view.js',
+  'order.mjs', 'run.mjs', 'memory.mjs', 'memory-sample.mjs', 'profile.mjs', 'profile-runs.mjs', 'heap.mjs', 'cycles.mjs',
+  'stats.mjs', 'gc.mjs', 'cold.mjs', 'cold-stats.mjs', 'cold-views.mjs', 'cold-report.mjs'].map(file => 'tests/chromium/vue/' + file)]
 const workload = Object.fromEntries(inputs.map(file => [
   file, createHash('sha256').update(readFileSync(new URL('../../../' + file, import.meta.url))).digest('hex')
 ]))

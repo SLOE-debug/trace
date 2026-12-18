@@ -42,7 +42,7 @@ export function verify(op, group, root, model, originals) {
       })
     } else {
       check(row.hasAttribute('data-current') === (expected.current === r.id), '选中')
-      check(spans.length === 4 && +spans[0].textContent === r.id && spans[1].textContent === r.title &&
+      check(spans.length === 4 && spans[0].textContent === String(r.code ?? r.id) && spans[1].textContent === r.title &&
         spans[2].textContent === r.owner && +spans[3].textContent === r.hours, '单元格')
     }
   }

@@ -4,13 +4,13 @@
 
 ## 只复核仓库里的数据
 
-在仓库根目录用 Node 执行 `node tests/chromium/vue/check.mjs`。它核对工作负载、框架源文件与逐轮数据的 SHA-256，再从 48 轮计时和 24 轮内存数据重新计算全部分位数，检查火焰图每层的采样数，并核对两组冷挂载的 20 轮计时、峰值和源码。下载的 [Markdown 对比表](../../../bench/duel/RESULTS.md) 也由同一份汇总生成，逐字检查。此步骤无需安装软件包或启动浏览器。要重新录制或核对原始 DevTools 文件，按下文操作。
+在仓库根目录用 Node 执行 `node tests/chromium/vue/check.mjs`。它核对工作负载、框架源文件与逐轮数据的 SHA-256，再从 48 轮计时和 24 轮内存数据重新计算全部分位数，检查火焰图每层的采样数，并核对两组冷挂载的 32 轮计时、峰值和源码。展开“四列全动态的逐轮对照”可看每轮 DOM 写入和呈现时间。按同一调度、同一轮号与同一操作配对，先后次序轮换，耗时相等不计为更快。逐对计数和分别比较中位数可能得到不同的排序。下载的 [Markdown 对比表](../../../bench/duel/RESULTS.md) 也由同一份汇总生成，逐字检查。此步骤无需安装软件包或启动浏览器。要重新录制或核对原始 DevTools 文件，按下文操作。
 
 ## 环境
 
 2026 年 12 月 18 日使用 Windows 11、Intel Core i5-13600K、Node 24.13.0、独立无头 Google Chrome 159.0.8154.112、Playwright Core 1.64.1，视口 1440 × 900、设备像素比 1、中文环境，未人为调低 CPU 速度。主表对所有方案统一使用 6 个性能核的 12 个逻辑处理器。另有一组由系统默认调度的同期对照。浏览器负载、温度、刷新率和硬件都会改变读数。
 
-为隔离内核改动，沿用上一轮的正式生产版本。Vue 3.5.47 使用 `vue.runtime.esm-browser.prod.js` 和同版本离线模板编译器。Pinia 4.1.1 使用真实的 `defineStore` 和 `disposePinia`。Vue Router 5.7.5 只参与体积测量。可对照 [Vue 生产部署说明](https://vuejs.org/guide/best-practices/production-deployment.html)、[Pinia 接入说明](https://pinia.vuejs.org/getting-started.html)、[Vue Router 安装说明](https://router.vuejs.org/installation.html)。
+测量时从 [npm 正式通道](https://registry.npmjs.org/vue/3.5.48) 核对版本。Vue 3.5.48 使用 `vue.runtime.esm-browser.prod.js` 和同版本离线模板编译器。Pinia 4.1.1 使用真实的 `defineStore` 和 `disposePinia`。Vue Router 5.7.5 只参与体积测量。可对照 [Vue 生产部署说明](https://vuejs.org/guide/best-practices/production-deployment.html)、[Pinia 接入说明](https://pinia.vuejs.org/getting-started.html)、[Vue Router 安装说明](https://router.vuejs.org/installation.html)。
 
 对照库、编译器、浏览器驱动、原始轨迹放在仓库外。下列步骤仅为复现对照实验，打开网站无需这些工具。先从仓库根目录开启静态服务。
 
@@ -25,13 +25,16 @@ npm run dev
 ```powershell
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $scratch = Join-Path $env:TEMP ('trace-duel-' + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $scratch | Out-Null
-npm install --prefix $scratch --save-exact --ignore-scripts --no-audit --no-fund vue@3.5.47 @vue/compiler-dom@3.5.47 pinia@4.1.1 vue-router@5.7.5 terser@5.51.4 playwright-core@1.64.1
+New-Item -ItemType Directory -Path $scratch -ErrorAction Stop | Out-Null
+Set-Content -LiteralPath (Join-Path $scratch 'package.json') -Value '{"private":true}' -Encoding ascii
+if ((npm --prefix "$scratch" prefix) -ne $scratch) { throw '临时项目路径不匹配' }
+npm --prefix "$scratch" install --save-exact --ignore-scripts --no-audit --no-fund vue@3.5.48 '@vue/compiler-dom@3.5.48' pinia@4.1.1 vue-router@5.7.5 terser@5.51.4 playwright-core@1.64.1
+if ($LASTEXITCODE) { throw '安装独立对照包失败' }
 $modules = Join-Path $scratch 'node_modules'
 $driver = Join-Path $modules 'playwright-core/index.mjs'
 $env:TRACE_BASE = 'http://127.0.0.1:4173/'
 $measurements = Join-Path $scratch 'measurements'
-$env:COLD_ROUNDS = 20
+$env:COLD_ROUNDS = 32
 $env:COLD_SCHEDULING = 'default'
 $env:OUT_DIR = Join-Path $measurements $env:COLD_SCHEDULING
 node tests/chromium/vue/cold.mjs $chrome $driver $modules
@@ -58,10 +61,16 @@ node tests/chromium/vue/report.mjs
 
 ## 单独核对冷挂载
 
-- `cold.mjs` 通过 Git 读取 [c37a169](https://github.com/SLOE-debug/trace/tree/c37a16994a28658e1b3a4a9b87c5fc8ddc4071b2) 的内核，校验 SHA-256。拦截本地测试页面的模块请求，交替提供原版和本次源码。每次都重新加载页面，先解析模块，再计首次渲染。不会改工作区。
-- 原对照的 Trace 模板通过 `.textContent` 订阅标题，通过 `selector` 订阅选中，负责人和工时是静态插值。加测模板把三列都改成动态文本。两种 Trace 模板均按业务主键追踪，三处动态文本只做新旧版对照。Vue 沿用主表的生产版模板。
-- 两种处理器调度各跑 20 轮。每轮的五组样本依次轮换起点，每五轮反向。每组千行与万行分别在新页面中录制。内存单独复用主表的万行挂载、清空、卸载流程。共 400 份有效计时、200 份内存。由 `cold-report.mjs` 从两组原始文件重算、比对并生成 `cold.json`。两个批次分别展示，不汇总。可从[系统默认调度](https://sloe-debug.github.io/trace/bench/duel/?schedule=default#cold)或[限定性能核](https://sloe-debug.github.io/trace/bench/duel/#cold)直达对应表格。
-- `node tests/chromium/cold.mjs $chrome $driver` 另用严格内容安全策略加载带混拼属性和三处动态文本的模板。用固定编号隔离列表键的额外订阅。该检查对浏览器接口插桩，不参与计时。
+- `cold.mjs` 通过 Git 读取 [1b4cfc5](https://github.com/SLOE-debug/trace/tree/1b4cfc530f5594c84405489b79da988e94110ee3) 的内核，校验 SHA-256。拦截本地测试页面的模块请求，交替提供原版和本次源码。每次都重新加载页面，先解析模块，再计首次渲染。不会改工作区。
+- [主表和四列模板](https://github.com/SLOE-debug/trace/blob/main/tests/chromium/vue/trace-view.js) 只使用普通插值。默认场景更新标题和选中态。四列场景的工单号、标题、负责人和工时都能改变，工单号与行键独立。Vue 两个模板的 `v-memo` 包含各自的全部可变字段及选中态。[手写原生行](https://github.com/SLOE-debug/trace/blob/main/tests/chromium/vue/native-view.js) 独立加载，仅在主表另列。
+- 两版内核各跑普通插值、四列全动态和单标题属性写入。Vue 跑普通标题和四列全动态。只有明确标注的两项属性对照经 [cold-views.mjs](https://github.com/SLOE-debug/trace/blob/main/tests/chromium/vue/cold-views.mjs) 将单标题替换成 `.textContent`。脚本检查主模板没有手写行、网址分支或属性写入，并记录实际模板哈希。
+- 两种处理器调度各跑 32 轮。每轮的八组样本轮换起点，每八轮反向。千行挂载、万行挂载、千行更新各用新页面。每隔十行更新一行，默认组改 100 个标题，四列组改 400 个单元格。计时后逐行校验原节点、四个值和选中态。内存单独复用主表的万行挂载、清空、卸载流程。共 1,536 份有效计时、512 份内存。由 `cold-report.mjs` 从两组原始文件重算、比对并生成 `cold.json`。两个批次分别展示，不汇总。可从[系统默认调度](https://sloe-debug.github.io/trace/bench/duel/?schedule=default#cold)或[限定性能核](https://sloe-debug.github.io/trace/bench/duel/#cold)直达对应表格。
+- `node tests/chromium/cold.mjs $chrome $driver` 另用严格内容安全策略加载带混拼属性和三处动态文本的模板。用固定编号隔离列表键的额外订阅。该检查统计克隆、属性扫描、下标描述符、普通文本在挂载和刷新时创建的 Set 数量。它对浏览器接口插桩，不参与计时。
+- `node tests/chromium/selects.mjs $chrome $driver` 单独衡量 500 个下拉框和 4,000 个选项。排除控件创建开销，测绑定、变更选项和交错释放，核对已卸载控件不再响应、订阅清零、事件监听回到基线。
+
+## 单独核对数组遍历
+
+数组对照使用同一套 Chrome 和 Playwright Core，直接从两个版本读取 Trace，独立于 15 项主表。复测前设置一个新的输出目录，运行 `node tests/chromium/arrays.mjs $chrome $driver`。用 `node tests/chromium/arrays.mjs --check $env:OUT_DIR` 对照压缩轨迹复算。只核对公开读数时不传目录。重建网页报告时，将该目录的 `arrays.json` 复制到站点副本的 `bench/pulse/`，页面会检查两个内核版本。
 
 ## 计时口径
 
@@ -79,7 +88,7 @@ node tests/chromium/vue/report.mjs
 ## 打开证据
 
 - 在 Chrome DevTools 的 Performance 面板载入 `0-large-trace-0.json.gz` 等轨迹，按 `mount10k:start`、`mount10k:dom`、`mount10k:raf` 定位。名称由轮次、场景组、方案和重录序号组成。`heap-*.json.gz` 是独立内存时间线。
-- `profile.mjs` 用 CDP Profiler 的 100 微秒请求采样间隔独立采集。用 Performance 面板载入 `trace-mount10k.cpuprofile`，配套 `profile-trace-mount10k.json.gz` 中的 `hot:start` 与 `hot:end` 划定采样窗口。`hot.json` 提供高频函数和调用路径，保留浏览器内部样本。采样点数受系统调度影响，不能直接当作毫秒。`stacks.mjs` 从 CPU 文件按操作时间窗重新取样，核对函数与调用栈计数。页面火焰图保留所有命中样本，按包含子调用的样本数画宽度。点击函数放大查看。
+- `profile.mjs` 用 CDP Profiler 的 100 微秒请求采样间隔独立采集。用 Performance 面板载入 `trace-mount10k.cpuprofile`，配套 `profile-trace-mount10k.json.gz` 中的 `hot:start` 与 `hot:end` 划定采样窗口。`hot.json` 提供高频函数和调用路径，保留浏览器内部样本。采样点数受系统调度影响，不能直接当作毫秒。`stacks.mjs` 从 CPU 文件按操作时间窗重新取样，核对函数与调用栈计数。页面火焰图保留所有命中样本，按包含子调用的样本数画宽度。点击函数放大查看。除主表 55 组以外，`profile-runs.mjs` 还为四列全动态的千行、万行和定点更新分别采集 Trace 与 Vue 3，共 6 组。例如 `trace-four10k.cpuprofile` 对应四列万行，`vue-update4.cpuprofile` 对应 Vue 更新 400 格。
 - 用 Memory 面板载入 `trace-large.heapsnapshot` 与 `trace-idle.heapsnapshot`，比较万行挂载与卸载。原生行、Vue 和 Vue + Pinia 也各有一对。快照单独生成，不影响计时轮。
 - 在保留原始目录和同版本源码的情况下，可依次重复执行 `node tests/chromium/vue/cold-report.mjs` 和 `node tests/chromium/vue/report.mjs`。脚本重新解析所有有效轨迹，核对帧、测量次数、版本、顺序、峰值、旧行释放、CPU 采样、堆快照结构以及源文件 SHA-256。报告的网页数据和 `RESULTS.md` 默认写到 `OUT_DIR`。首列 Trace 采用默认模板。对比表中的同轮胜次按同一轮的默认模板与 Vue 3 计时逐对比较，耗时相同不计胜次。要用自己的数据预览对照页，可设置 `REPORT_DIR` 指向另一个站点副本的 `bench/duel` 目录。
 - 公共页面提供逐轮读数与轨迹指纹。`observations.json` 的 `hashes` 对应同名 `.json.gz` 文件，`evidence` 对应 CPU 记录及堆快照。原始录制含运行环境信息，默认留在采集机。历史 SolidJS 使用独立的 [列表实验](../README.md) 和 [验收记录](../../../docs/verification.md)，请勿将当时的选中判断直接与完整万行渲染横比。

@@ -2,8 +2,8 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { launch, capture } from '../browser.mjs'
 import { install, open } from './fixtures.mjs'
-import { groups } from './workload.js'
-import { engines, variants } from './order.mjs'
+import { profileRuns } from './profile-runs.mjs'
+import { engines } from './order.mjs'
 
 // Keep profiler overhead outside all timings. Restrict hot stacks to tagged update intervals.
 function hotspots(profile, trace) {
@@ -43,12 +43,11 @@ try {
   await cdp.send('Profiler.enable')
   await cdp.send('Profiler.setSamplingInterval', { interval: 100 })
   for (const engine of (process.env.ENGINES?.split(',') ?? engines)) {
-    for (const [group, ops] of Object.entries(groups)) {
-      if (!variants(group).includes(engine)) continue
+    for (const { group, jobs, engines: allowed, n } of profileRuns) {
+      if (!allowed.includes(engine)) continue
       await open(h, engine)
-      for (const op of ops) {
-        const name = engine + '-' + op
-        const n = group === 'large' ? 6 : group === 'form' ? 70 : 30
+      for (const [id, op] of Object.entries(jobs)) {
+        const name = engine + '-' + id
         await cdp.send('Profiler.start')
         const trace = await capture(h, 'profile-' + name, async () => page.evaluate(async params => {
           for (let i = 0; i < params.n; i++) {

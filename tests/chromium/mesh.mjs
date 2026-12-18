@@ -16,6 +16,48 @@ async function green() {
   check()
 }
 
+async function arrows() {
+  const list = get('[data-card="101"] ul')
+  const initial = await ids('[data-card="101"] li')
+  const start = await page.evaluate(() => scrollY)
+  for (const [i, title] of [[0, '下移'], [1, '上移']]) {
+    const button = task(i).locator('[title="' + title + '"]')
+    await button.hover()
+    await button.click()
+    const frames = await list.evaluate(async el => {
+      const result = []
+      for (let frame = 0; frame < 8; frame++) {
+        await new Promise(requestAnimationFrame)
+        result.push({
+          scroll: scrollY,
+          buttons: [...el.querySelectorAll('.mini-actions .reorder')]
+            .map(b => {
+              const rect = b.getBoundingClientRect(), css = getComputedStyle(b)
+              return {
+                disabled: b.disabled, x: rect.x, y: rect.y, animations: b.getAnimations().length,
+                color: css.color, background: css.backgroundColor, opacity: css.opacity
+              }
+            }),
+          health: document.querySelector('#health').dataset.state
+        })
+      }
+      return result
+    })
+    for (const frame of frames) {
+      assert.equal(frame.scroll, start)
+      assert.equal(frame.health, 'ok')
+      assert.equal(frame.buttons.length, initial.length * 2)
+      assert.ok(frame.buttons.every(b => b.animations === 0), '换位按钮出现残留颜色过渡')
+      assert.ok(frame.buttons.every((b, j, items) => b.disabled === (j === 0 || j === items.length - 1)))
+      assert.deepEqual(frame.buttons, frames[0].buttons)
+    }
+    const swapped = [initial[1], initial[0], ...initial.slice(2)]
+    assert.deepEqual(await ids('[data-card="101"] li'), i === 0 ? swapped : initial)
+    await green()
+  }
+  console.log('上移和下移逐帧检查通过，按钮无渐变闪动、滚动跳变或自检报警')
+}
+
 async function editing() {
   await green()
   const initial = await title.inputValue()
@@ -192,6 +234,7 @@ try {
   page.setDefaultTimeout(10000)
   await page.goto(base + 'mesh/')
   await settle(page)
+  await arrows()
   await editing()
   await actions()
   await tamper()

@@ -1,5 +1,5 @@
 import { html, store } from '../../trace.js'
-import { list, names, scenarios } from './model.js'
+import { list, names } from './model.js'
 
 // A node stores its frame, inclusive sample count and children sorted by weight.
 // Every row shares one scale. Space left after the children belongs to this frame.
@@ -41,9 +41,9 @@ function chart(root, focus) {
     </div>`
 }
 
-export function flames(rows, op) {
+export function flames(rows, title, label = '查看 CPU 火焰图') {
   let dialog
-  const state = store({ engine: '', depth: 0 }, '火焰图')
+  const state = store({ engine: '', depth: 0 }, '火焰图 · ' + title)
   const path = []
   function choose(id) {
     path.length = 1
@@ -63,11 +63,11 @@ export function flames(rows, op) {
   return html`<button class="show-flame" @click=${() => {
     choose('trace')
     dialog.showModal()
-  }}>查看 CPU 火焰图</button>
+  }}>${label}</button>
   <dialog class="flame" aria-label="CPU 火焰图" ref=${el => { dialog = el }}
     @close=${() => { state.engine = ''; path.length = 0 }}>
     <div class="controls">
-      <h2>${scenarios[op]} · CPU 火焰图</h2>
+      <h2>${title} · CPU 火焰图</h2>
       <button class="button" @click=${() => dialog.close()} autofocus>关闭</button>
     </div>
     <div class="controls">

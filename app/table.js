@@ -25,14 +25,11 @@ function row(item, marked, current) {
       ?data-current=${() => current(id)} ?data-marked=${checked}><td role="cell" class="check-cell"><input
       type="checkbox" aria-label=${'选择 ' + label} .checked=${checked}></td><td role="cell"
       class="ticket-id">${label}</td><td role="cell"><div class="subject"><button class="ticket-title"
-      title=${title} .textContent=${title}></button><span class="ticket-tag"
-      .textContent=${() => item.tags[0] ?? ''}></span></div></td><td role="cell"><button class="state chip"
-      data-step="status" title="点击切换状态" data-state=${status} .textContent=${status}></button></td><td role="cell"><button
-      class="priority chip" data-step="priority" title="点击切换优先级" data-level=${priority}
-      .textContent=${priority}></button></td><td role="cell"><span class="person"
-      data-shade=${() => owners.indexOf(item.owner) % 4} data-initial=${() => item.owner[0]}
-      .textContent=${() => item.owner}></span></td><td role="cell" class="estimate"
-      .textContent=${() => String(item.hours)}></td></tr>`
+      title=${title}>${title}</button><span class="ticket-tag">${() => item.tags[0] ?? ''}</span></div></td><td role="cell"><button class="state chip"
+      data-step="status" title="点击切换状态" data-state=${status}>${status}</button></td><td role="cell"><button
+      class="priority chip" data-step="priority" title="点击切换优先级" data-level=${priority}>${priority}</button></td><td role="cell"><span class="person"
+      data-shade=${() => owners.indexOf(item.owner) % 4} data-initial=${() => item.owner[0]}>${() => item.owner}</span></td><td
+      role="cell" class="estimate">${() => item.hours}</td></tr>`
 }
 
 function bulk({ view, actions }) {

@@ -7,6 +7,8 @@ export const groups = {
   form: ['input', 'checkbox', 'options']
 }
 
+export const fourColumns = group => group === 'four' || group === 'fourLarge'
+
 export function data(group) {
   if (group === 'form') return {
     copies: Array.from({ length: 12 }, (_, i) => i + 1),
@@ -22,17 +24,28 @@ export function data(group) {
     }))
     return { rows, person }
   }
-  const size = group === 'large' ? 10000 : 1000
-  return { current: 1, rows: Array.from({ length: size }, (_, i) => ({
+  const size = group === 'large' || group === 'fourLarge' ? 10000 : 1000
+  const rows = Array.from({ length: size }, (_, i) => ({
     id: i + 1, title: ['核对明细', '补充资料', '确认交付', '调整排序'][i % 4] + ' ' + (i + 1),
     owner: ['林遥', '周晴', '方宁'][i % 3], hours: 1 + (i * 13 % 17)
-  })) }
+  }))
+  if (fourColumns(group)) for (const r of rows) r.code = 'PB-' + r.id
+  return { current: 1, rows }
 }
 
 export function apply(op, s, writer) {
   const a = s.rows
   switch (op) {
     case 'select': s.current = s.current === 1 ? 2 : 1; break
+    case 'update4':
+      for (let i = 0; i < a.length; i += 10) {
+        const r = a[i]
+        r.code = 'QA-' + r.id
+        r.title += '!'
+        r.owner = '张悦'
+        r.hours++
+      }
+      break
     case 'update':
       for (let i = 0; i < a.length; i += 10) a[i].title += '!'
       break
