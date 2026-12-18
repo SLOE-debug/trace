@@ -1,5 +1,7 @@
 import { html } from '../trace.js'
 
+const logo = new URL('../pulse.svg', import.meta.url).href
+
 export function siteNav(active, root = active === 'board' ? './' : '../') {
   const board = active === 'board'
   const current = page => active === page ? 'page' : null
@@ -17,7 +19,7 @@ export function siteNav(active, root = active === 'board' ? './' : '../') {
       </svg>
     </button>
     <a class="site-brand" href=${root} aria-label="PulseBoard">
-      <img src=${root + 'pulse.svg'} width="28" height="28" alt="">PulseBoard
+      <img src=${logo} width="28" height="28" alt="">PulseBoard
     </a>
     <nav id="site-links" aria-label="主导航" ref=${adapt}>
       <a href=${root} aria-current=${current('board')}>工作台</a>

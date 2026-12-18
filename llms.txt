@@ -50,7 +50,7 @@ const unmount = mount(document.querySelector('#app'), () => {
 - 读取 history.canUndo、canRedo、undoCount、redoCount、entries 或 nextRedo。
 - const pane = createTrace('left') 创建独立域。pane.store、pane.tx、pane.undo 必须配套使用。
 - onTrace((record, stats) => {}) 全局只读监听，按 record.origin 区分域，返回取消函数。
-- getStores() 返回本域快照。subscriptions() 统计所有活跃订阅边。
+- getStores() 返回本域快照。subscriptions() 按读取者和来源计数。同一模板的动态文本和属性合并追踪，绑定函数应只读。
 
 ## 可选插件
 ```js

@@ -1,5 +1,6 @@
 import { boundary, html, mount, store } from '../../trace.js'
 import { performanceTable } from './performance.js'
+import { cold } from './cold.js'
 import { evidence, solid } from './evidence.js'
 import { memory, packages, totals } from './resources.js'
 import { kb, read } from './model.js'
@@ -12,9 +13,9 @@ function heading(report) {
   }
   return html`<div class="heading">
     <div><h1>Trace 与 Vue 3 实测</h1>
-      <p>${report.at.slice(0, 10)} · Chrome ${report.chrome} · Windows · 1440 × 900 · 每项 ${report.rounds} 轮</p></div>
+      <p>${report.at.slice(0, 10)} · Chrome ${report.chrome} · Windows 性能核 · 1440 × 900 · 每项 ${report.rounds} 轮</p></div>
     <nav aria-label="报告目录">
-      <a href="#memory">内存</a><a href="#packages">体积</a>
+      <a href="#cold">冷挂载</a><a href="#memory">内存</a><a href="#packages">体积</a>
       <a href="#solid">SolidJS</a><a href="#method">复核</a>
     </nav>
   </div>
@@ -32,6 +33,7 @@ function dashboard(report) {
   const state = store({ op: 'select', metric: 'dom', tail: '', memory: 'large-clear', memTail: '' }, '对照报告')
   return html`${heading(report)}
     ${performanceTable(state, report)}
+    ${cold(report)}
     ${memory(state, report)}
     ${packages(report)}
     ${solid()}

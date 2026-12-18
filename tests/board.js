@@ -41,6 +41,13 @@ export async function checkBoard(report) {
   const verifyMetrics = () => {
     const items = Object.values(state())
     check(items.length === metric('total'), '总数错误')
+    const labels = ['', '待处理', '进行中', '已完成']
+    const counters = host.querySelectorAll('button.filter > span')
+    check(counters.length === labels.length, '筛选项数量错误')
+    for (const [i, label] of labels.entries()) {
+      const expected = label ? items.filter(x => x.status === label).length : items.length
+      check(Number(counters[i].textContent.replaceAll(',', '')) === expected, '筛选计数错误 ' + label)
+    }
     check(items.filter(x => x.status === '进行中').length === metric('working'), '进行中数量错误')
     check(items.filter(x => x.priority === '紧急' && x.status !== '已完成').length === metric('urgent'), '紧急待办数量错误')
     check(items.reduce((n, x) => n + x.hours, 0) === metric('hours'), '工时合计错误')
@@ -59,7 +66,7 @@ export async function checkBoard(report) {
     check(host.querySelectorAll('.select.with-icon > select').length === 4, '下拉框结构')
     check(info('#active').textContent.replaceAll(',', '') === String(baseline), '实际活跃订阅')
     verifyMetrics()
-    report('1000 个不同标题，1000 个真实行节点，四个全局指标与逐条统计一致')
+    report('1000 个不同标题，1000 个真实行节点，四个全局指标和筛选计数与逐条统计一致')
 
     await click(first.querySelector('.state'))
     check(field('status').value === '已完成' && !q('[type=submit]:enabled'), '详情跟随行内状态')

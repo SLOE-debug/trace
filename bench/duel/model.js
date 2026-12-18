@@ -4,7 +4,7 @@ export const engines = ['trace', 'native', 'vue', 'pinia']
 export const names = { trace: 'Trace', native: 'Trace 原生行', vue: 'Vue 3', pinia: 'Vue + Pinia' }
 export const metrics = { dom: 'DOM 写入', present: '实际呈现', delta: '堆变化' }
 export const phases = {
-  dom: 'DOM 写入', style: '样式更新', layout: '布局', prepaint: '绘制前处理',
+  dom: 'DOM 写入', gc: '其中垃圾回收', style: '样式更新', layout: '布局', prepaint: '绘制前处理',
   paint: '绘制', paintEnd: '到绘制结束', present: '到实际呈现'
 }
 export const scenarios = {

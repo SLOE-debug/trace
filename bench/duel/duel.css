@@ -52,6 +52,7 @@ thead th, .label th { font-size: 12px; background: var(--page); color: var(--sub
 .case[data-open] th { box-shadow: inset 3px 0 var(--blue) }
 .note { padding: 12px 16px; line-height: 21px; font-size: 12px; color: var(--sub) }
 .note p + p { margin-top: 4px }
+.note .comparison { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums }
 .inside { position: sticky; top: 0; padding: 20px }
 .inside h3 { font-size: 16px; margin-bottom: 4px }
 .inside h4 { margin-bottom: 8px }

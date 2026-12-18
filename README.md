@@ -1,6 +1,6 @@
 # Trace
 
-由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **4,093 B**，没有运行时依赖。
+由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **4,092 B**，没有运行时依赖。
 
 [联动沙盘](https://sloe-debug.github.io/trace/mesh/) · [Vue 3 与 SolidJS 对照](https://sloe-debug.github.io/trace/bench/duel/) · [在线游乐场](https://sloe-debug.github.io/trace/play/) · [工单工作台](https://sloe-debug.github.io/trace/) · [实战示例](https://sloe-debug.github.io/trace/lab/) · [性能测试](https://sloe-debug.github.io/trace/bench/) · [在 StackBlitz 运行](https://stackblitz.com/github/SLOE-debug/trace?startScript=dev) · [部署指南](DEPLOY.md)
 
@@ -31,7 +31,7 @@ python -m http.server 4173 --bind 127.0.0.1
 
 打开[联动沙盘](http://127.0.0.1:4173/mesh/)，试试一边编辑标题，一边看置顶、排期和表单同步。点击“数组变异连击”后按 Ctrl+Z 撤销、Ctrl+Y 重做。右上角会逐项比对原始数据、文本、控件、选项顺序和汇总。输入法合成或等待防抖时显示“输入中”，发现差异会点明位置。
 
-[Trace、Vue 3 和 Vue + Pinia 的同机实测](http://127.0.0.1:4173/bench/duel/)同时展示 DOM 写入、按帧编号确认的呈现时间、JS 堆和模块体积。可以切换中位数、P95，查阅[完整对比表和瓶颈分析](bench/duel/RESULTS.md)，下载[逐轮读数](bench/duel/observations.json)或运行[独立复测脚本](tests/chromium/vue/README.md)。前十个场景另列 Trace 原生行的耗时。点选行可查看布局、绘制和 CPU 火焰图。历史 SolidJS 对照单独标明测试范围。
+[Trace、Vue 3 和 Vue + Pinia 的同机实测](http://127.0.0.1:4173/bench/duel/)同时展示 DOM 写入、按帧编号确认的呈现时间、JS 堆和模块体积。可以切换中位数、P95，查阅[完整对比表和瓶颈分析](bench/duel/RESULTS.md)，下载[逐轮读数](bench/duel/observations.json)或运行[独立复测脚本](tests/chromium/vue/README.md)。[冷挂载对照](https://sloe-debug.github.io/trace/bench/duel/#cold)分别提供系统默认调度、限定性能核时的新旧版 Trace 和 Vue 读数。前十个场景另列 Trace 原生行的耗时。点选行可查看布局、绘制和 CPU 火焰图。历史 SolidJS 对照单独标明测试范围。
 
 ### 试用工作台
 
@@ -51,7 +51,7 @@ python -m http.server 4173 --bind 127.0.0.1
 
 ### 两种列表模式
 
-默认版把 1,000 个工单行全部挂到页面。浏览器只为视口附近的行布局，上下两段留出与屏外工单等高的滚动空间。1440 × 900、抽屉折叠时，实测有 20 行参与布局。工单的编号固定，按 `raw(item).id` 匹配行可省去对每个编号的订阅。首次挂载共 6,117 个活跃订阅，卸载后为 0。重排仍保持完整 DOM 顺序，每张工单跟着自己的节点移动。
+默认版把 1,000 个工单行全部挂到页面。浏览器只为视口附近的行布局，上下两段留出与屏外工单等高的滚动空间。1440 × 900、抽屉折叠时，实测有 20 行参与布局。工单的编号固定，按 `raw(item).id` 匹配行可省去对每个编号的订阅。首次挂载共 6,066 个活跃订阅，卸载后为 0。重排仍保持完整 DOM 顺序，每张工单跟着自己的节点移动。顶栏与侧栏用 `selector` 共享同一份汇总，详见[工作台实测与卸载记录](docs/verification.md)。
 
 [按需挂载版](http://127.0.0.1:4173/?virtual)保留全部工单数据，只为视口附近的工单创建节点，同尺寸实测挂载 26 行。离开缓冲区的工单会卸载，返回时从状态重新建立。勾选、当前工单、编辑草稿和业务历史在行外保存。两个链接各自加载独立数据，刷新不会持久化编辑。
 
@@ -122,6 +122,8 @@ const stop = mount(document.querySelector('#app'), () => mirror)
 
 ### 选择列表键
 
+数组的 `for…of` 和 `.values()` 共同追踪成员与顺序，单独读 `rows[i]` 仍按下标追踪。列表从空变为非空时一次性插入整批行。模板仅在首次使用时记录绑定位置，克隆时按相对位置移动游标。绑定文本的函数应只读取数据，避免在其中做写入或请求。同一模板中的其他字段更新时，函数也可能再次执行。
+
 - `each(read, item => item.id, render)` 让节点跟随工单。浏览器支持 `moveBefore` 时原子移动已挂载的同级节点，能保留焦点和选区。新建节点和不支持该方法的浏览器使用 `before`。后者仍复用节点，移动时浏览器可能重置焦点。
 - `each(read, (_, index) => index, render)` 让节点固定在位置上。同一模板交换数据时，只重绑变化的位置。适合只读排名等按位置呈现的内容。行内未绑定的输入、焦点等也会留在原位置，工单编辑默认按编号复用。
 - 可选的 `plugins/row-window.js` 用 `rowWindow({ virtual, height: 48, overscan: 5 })` 创建单个表体的控制器。`rows(read, key, render)` 替代该表体内的 `each`，挂载后调用 `attach(tbody)`，筛选后可调用 `reset()`。`table` 直接放在滚动容器内，使用 `thead`、`tbody`、`row-grid` 类和 `plugins/row-window.css`，列宽由 `--columns` 指定。固定行高应与 `height` 一致。清理作用域会释放尺寸观察器和滚动监听。应用例子见 [main.js](main.js) 和 [工单表格](app/table.js)。
@@ -133,7 +135,7 @@ const stop = mount(document.querySelector('#app'), () => mirror)
 - `undo()`、`redo()` 操作业务历史。可在绑定中读取 `history.canUndo`、`history.canRedo`、`history.undoCount`、`history.redoCount` 和 `history.entries`。事务外的写入仍会批量更新和追踪，不占用撤销位置。
 - `onTrace((record, stats) => …)` 返回取消订阅函数。每条记录有 `origin`、`id`、`label`、`timestamp`、`type` 和 `patches`。每个补丁提供 `path`、`oldVal`、`newVal`。类型包括 `tx`、`write`、`undo`、`redo`、`rollback`。没有监听者的普通写入跳过路径和快照。普通写入用字段路径作为记录标签，面板显示“直接修改”。
 - `getStores()` 返回当前登记的数据快照，不执行计算属性。工单按编号索引，`board.items.12.status` 在不同排序下都指向第 12 号工单。
-- `subscriptions()` 和 `stats.subscriptions` 统计实际的订阅关系。同一读取者对同一来源只保留一个订阅槽，槽里记录实际读取的字段。模板中的动态属性共用一次追踪，更新时比较上次绑定值，避免无关字段变动时重写用户正在编辑的控件。多个视图共享计算属性的底层订阅，最后一个读取者离开时解除订阅。
+- `subscriptions()` 和 `stats.subscriptions` 统计实际的订阅关系。同一读取者对同一来源只保留一个订阅槽，槽里记录实际读取的字段。同一个模板的动态文本和属性共用一次追踪。刷新时只写入值有变化的绑定，保留用户正在编辑的内容。计算属性缓存求值结果，并把实际读取的字段转给各个读取者。卸载时解除对应订阅。
 - 抽屉初始显示挂载耗时。之后 `stats.ms` 计量微任务中执行响应式更新和 DOM 写入的时间，不包含浏览器后续的布局、绘制或抽屉自身的渲染。抽屉保留最近 2,048 条明细，清空明细不改变历史。
 - 禁用抽屉时，去掉 `trace-inspector.js` 的导入和相关回调，调用 `start(host, undefined, rowWindow())` 即可保留视口优化。
 
@@ -164,18 +166,18 @@ node tests/chromium/vue/check.mjs
 node tests/size.mjs "D:\tools\node_modules\terser\main.js"
 ```
 
-使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。脚本默认检查 3.8 KiB 目标（3,891 B）。本版新增跨容器共享、稀疏数组恢复和原生行支持，超过目标 202 B，默认检查会报错。命令末尾加 `--hard` 可单独核对 4 KiB 硬上限，目前余 3 B。两种检查都会拒绝内核导入其他模块，也会核对插件各自的限制。
+使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。脚本默认检查 3.8 KiB 目标（3,891 B）。本版高出该目标 201 B，默认检查会报错。与本轮 3,900 B 目标相差 192 B。命令末尾加 `--hard` 可单独核对 4 KiB 硬上限，目前余 4 B。两种检查都会拒绝内核导入其他模块，也会核对插件各自的限制。
 
 | 文件 | 压缩后再 gzip | 作用 |
 | --- | ---: | --- |
-| `trace.js` | **4,093 B** | 独立内核，硬上限 4,096 B |
-| `plugins/bind.js` | 1,419 B | 双向绑定、动态选项与输入法保护 |
+| `trace.js` | **4,092 B** | 独立内核，硬上限 4,096 B |
+| `plugins/bind.js` | 1,427 B | 双向绑定、动态选项与输入法保护 |
 | `plugins/sync.js` | 837 B | 异步乐观更新和按字段回滚 |
 | `plugins/persist.js` | 959 B | 本机保存和跨标签页同步 |
 | `plugins/router.js` | 466 B | 双向 URL 参数和浏览历史 |
 | `plugins/form.js` | 417 B | 文本草稿和字段校验 |
 
-内核加表中五个插件合计 **8,191 B**。直接给可读文件做 gzip 合计 **12,611 B**。详见[逐文件体积和对照组](https://sloe-debug.github.io/trace/bench/duel/#packages)。
+内核加表中五个插件合计 **8,198 B**。直接给可读文件做 gzip 合计 **13,325 B**。详见[逐文件体积和对照组](https://sloe-debug.github.io/trace/bench/duel/#packages)。
 
 类型检查只需单独的 TypeScript 工具，页面运行时无需安装。下例同时验证普通 JS 和 TS 的编辑器提示。
 

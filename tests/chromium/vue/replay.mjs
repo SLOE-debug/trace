@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { variants, order, engines } from './order.mjs'
+import { gcOverlap } from './gc.mjs'
 import { flameTree } from './stacks.mjs'
 import { groups } from './workload.js'
 import { frameResults } from './stats.mjs'
@@ -49,6 +50,8 @@ function checkTimings(run, hashes) {
     const timings = frameResults(trace, batch.map(s => s.op))
     for (const [index, recorded] of batch.entries()) {
       const { group, op } = recorded
+      recorded.gc = gcOverlap(trace, op)
+      assert.ok(recorded.gc >= 0 && recorded.gc <= recorded.dom)
       assert.equal(recorded.rows, ['clear', 'unmount'].includes(op) ? 0 : rows[group])
       assert.ok(recorded.before > 0 && recorded.after > 0 && recorded.afterFrame > 0)
       assert.equal(recorded.times.length, op === 'input' ? 24 : 0)

@@ -69,17 +69,19 @@ export function bind(target, key, options = {}) {
       if (select) {
         // A model update and an option reorder can arrive in the same microtask.
         observer?.takeRecords()
+        const many = el.multiple, current = el.selectedIndex
         let index = -1
-        for (const option of el.options) {
+        for (let i = 0; i < el.length; i++) {
+          const option = el[i]
           const match = chosen(read(option))
-          if (el.multiple) {
+          if (many) {
             if (option.selected !== match) option.selected = match
           } else if (match) {
-            index = option.index
+            index = i
             break
           }
         }
-        if (!el.multiple && el.selectedIndex !== index) el.selectedIndex = index
+        if (!many && current !== index) el.selectedIndex = index
       } else {
         const checked = check && !multi ? !!value : chosen(read(el))
         if (el.checked !== checked) el.checked = checked

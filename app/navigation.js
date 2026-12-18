@@ -3,15 +3,15 @@ import { number, statuses } from './tickets.js'
 import { icon } from './icons.js'
 import { siteNav } from './site-nav.js'
 
-export function header({ board, actions }) {
+export function header({ board, actions, summary }) {
   return html`
     <header class="topbar">
       ${siteNav('board')}
       <dl class="metrics" aria-label="全部工单概览">
         <div><dt>工单总数</dt><dd id="total">${() => number(board.total)}</dd></div>
-        <div><dt>进行中</dt><dd id="working">${() => number(board.working)}</dd></div>
-        <div><dt>紧急待办</dt><dd id="urgent">${() => number(board.urgent)}</dd></div>
-        <div><dt>预计总工时</dt><dd id="hours">${() => number(board.hours)}<small>小时</small></dd></div>
+        <div><dt>进行中</dt><dd id="working">${() => number(summary().working)}</dd></div>
+        <div><dt>紧急待办</dt><dd id="urgent">${() => number(summary().urgent)}</dd></div>
+        <div><dt>预计总工时</dt><dd id="hours">${() => number(summary().hours)}<small>小时</small></dd></div>
       </dl>
       <div class="history">
         <button id="undo" class="button" title="撤销上一步操作 (Ctrl+Z)"
@@ -40,7 +40,7 @@ function search({ view, actions }) {
     </div>`
 }
 
-function statusFilters({ board, view, actions }) {
+function statusFilters({ board, view, actions, summary }) {
   return html`
     <section class="filters">
       <div class="group-title">
@@ -53,7 +53,7 @@ function statusFilters({ board, view, actions }) {
           @click=${() => actions.filter({ status })}>
           ${status ? html`<i class="state-dot" data-state=${status}></i>` : icon('all')}
           ${status || '全部工单'}
-          <span>${() => number(status ? board.counts[status] : board.total)}</span>
+          <span>${() => number(status ? summary().counts[status] : board.total)}</span>
         </button>`)}
       <label class="urgent-only">
         <input id="urgent-only" type="checkbox" .checked=${() => view.urgent}

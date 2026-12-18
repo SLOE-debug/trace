@@ -62,10 +62,11 @@ function bars(state, rows) {
 }
 
 function cpu(rows, id) {
-  const { n, top, stack } = rows.find(r => r.engine === id).hot
+  const { n: rounds, gcRounds, hot: { n, top, stack } } = rows.find(r => r.engine === id)
   return html`<details>
     <summary>${names[id]} CPU 采样 · ${n} 个样本</summary>
-    <p>只统计操作标记之间的采样点。次数包含浏览器内部调用与打标，不能直接换算成毫秒。</p>
+    <p>计时的 ${rounds} 轮中，${gcRounds} 轮的 DOM 写入期间记录到主线程垃圾回收。</p>
+    <p>CPU 另行采集，只统计操作标记之间的采样点。次数包含浏览器内部调用与打标，不能直接换算成毫秒。</p>
     <ul class="hot">${list(top, item => html`<li><code>${item[0]}</code><span>${item[1]}</span></li>`)}</ul>
     <p>最常出现的调用路径 · ${stack[1]} 次</p>
     <code>${stack[0]}</code>

@@ -64,17 +64,22 @@ try {
   })
   const baseline = await sample('start')
   const samples = [baseline]
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 24; i++) {
     const virtual = i % 2 === 1
     await page.evaluate(mode => probe.start(mode), virtual)
     await settle(page)
-    samples.push(await sample(virtual ? 'virtual' : 'full'))
+    const mounted = await sample(virtual ? 'virtual' : 'full')
+    assert.ok(virtual ? mounted.mounts > 0 && mounted.mounts < 1000 : mounted.mounts === 1000)
+    assert.equal(mounted.held, 3)
+    samples.push(mounted)
     await page.evaluate(() => probe.exercise())
     await settle(page)
     check()
     const idle = await sample('idle')
     samples.push(idle)
+    assert.equal(idle.observed, (i + 1) * 3)
     assert.equal(idle.held, 0)
+    assert.equal(idle.mounts, 0)
     assert.equal(idle.jsEventListeners, baseline.jsEventListeners)
     assert.equal(idle.subscriptions, 0)
   }

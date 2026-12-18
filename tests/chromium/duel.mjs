@@ -45,11 +45,11 @@ async function metrics(data, meta) {
   for (const [i, name] of Object.values(scenarios).entries()) {
     await get('#cases .case button').nth(i).click()
     assert.equal(await get('#detail h3').innerText(), name)
-    assert.equal(await get('#detail tbody tr').count(), i === entries.indexOf('input') ? 8 : 7)
+    assert.equal(await get('#detail tbody tr').count(), i === entries.indexOf('input') ? 9 : 8)
     const rows = meta.summary.filter(r => r.op === entries[i])
     const pipeline = await get('#detail tbody tr').evaluateAll(lines =>
       lines.map(r => Array.from(r.cells).slice(1).map(td => td.textContent.trim())))
-    for (const [index, key] of ['dom', 'style', 'layout', 'prepaint', 'paint', 'paintEnd', 'present'].entries()) {
+    for (const [index, key] of ['dom', 'gc', 'style', 'layout', 'prepaint', 'paint', 'paintEnd', 'present'].entries()) {
       assert.deepEqual(pipeline[index], rows.map(r => r[key + '95'].toFixed(3)))
     }
     await graph(rows, i === 0)
@@ -151,6 +151,44 @@ async function resources(data) {
   console.log('9 组内存数据、13 组反复卸载、两套体积和 SolidJS 历史表通过')
 }
 
+async function cold(meta) {
+  const raw = await page.evaluate(async () => (await fetch('./cold.json')).text())
+  assert.equal(createHash('sha256').update(raw).digest('hex'), meta.coldSha)
+  const controls = JSON.parse(raw)
+  const root = await get('#results').elementHandle()
+  const keys = ['trace', 'previous', 'vue', 'trace3', 'previous3']
+  let checked = 0
+  for (const [index, mode] of ['performance', 'default'].entries()) {
+    await get('#cold .switch').first().locator('button').nth(index).click()
+    const { timings, memory } = controls.find(r => r.scheduling === mode)
+    for (const [button, q] of [0.5, 0.95].entries()) {
+      await get('#cold .switch').last().locator('button').nth(button).click()
+      const cells = await get('#cold tbody td').allTextContents()
+      const expected = []
+      for (const key of keys) {
+        const times = op => timings.filter(s => s.op === op && s.key === key)
+        const at = (op, k) => rank(times(op).map(r => r[k]), q).toFixed(3)
+        const heap = field => (rank(memory.filter(r => r.key === key).map(r =>
+          field === 'peak' ? r.peak : r[field].heap), q) / 1e6).toFixed(2)
+        expected.push(at('mount1k', 'dom'), at('mount10k', 'dom'), at('mount10k', 'present'),
+          heap('peak'), heap('steady'), heap('idle'), times('mount10k')[0].subscriptions?.toLocaleString('zh-CN') ?? '—')
+      }
+      assert.deepEqual(cells, expected)
+      const comparison = await get('#cold .comparison').innerText()
+      const ms = (id, field) => rank(timings.filter(r => r.key === id && r.op === 'mount10k').map(r => r[field]), q)
+      for (const [id, key] of [['previous', 'dom'], ['vue', 'dom'], ['vue', 'present']]) {
+        const diff = ms('trace', key) - ms(id, key)
+        const label = diff ? (diff < 0 ? '少用 ' : '多用 ') + Math.abs(diff).toFixed(3) + ' ms' : '用时相同'
+        assert.ok(comparison.includes(label), label)
+      }
+      checked += cells.length
+    }
+  }
+  assert.ok(await root.evaluate(el => el === document.querySelector('#results')), '切换调度不应重建整页')
+  await root.dispose()
+  console.log('新页面冷挂载的两种处理器调度和两档分位数通过', checked, '格')
+}
+
 async function layout() {
   for (const width of [1440, 1200, 1080, 1061, 820, 681, 680, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
@@ -179,9 +217,14 @@ try {
   assert.equal(Object.keys(data.evidence).length, 63)
   await metrics(data.timing, meta)
   await resources(data)
+  await cold(meta)
   await layout()
   const hrefs = await get('#site-links a').evaluateAll(links => links.map(link => link.href))
   assert.deepEqual(hrefs, ['', 'lab/', 'mesh/', 'play/', 'bench/'].map(path => base + path))
+  await page.goto(base + 'bench/duel/?schedule=default#cold')
+  const selected = get('#cold .switch').first().locator('button[aria-pressed=true]')
+  assert.equal(await selected.textContent(), '系统默认')
+  assert.ok(await get('#cold .comparison').isVisible())
   assert.deepEqual(bad, [])
   check()
   console.log('读数 SHA-256、站点子路径和跳转通过', base)

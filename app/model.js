@@ -1,4 +1,4 @@
-import { store } from '../trace.js'
+import { isolate, selector, store } from '../trace.js'
 import { code, priorities, seedTickets, statuses } from './tickets.js'
 
 export function createBoard() {
@@ -14,13 +14,25 @@ export function createBoard() {
         if (item.priority === '紧急' && item.status !== '已完成') urgent++
         hours += item.hours
       }
-      return { counts, urgent, hours }
+      return { counts, urgent, hours, working: counts['进行中'] }
     },
     get counts() { return this.summary.counts },
-    get working() { return this.counts['进行中'] },
+    get working() { return this.summary.working },
     get urgent() { return this.summary.urgent },
     get hours() { return this.summary.hours }
   }, 'board')
+}
+
+export function shareSummary(board) {
+  // One selector watches the native getter's inputs. Readers subscribe to the
+  // current snapshot identity and always read the getter, even before a flush.
+  const read = () => board.summary
+  const current = selector(read)
+  return () => {
+    const snapshot = isolate(read)
+    current(snapshot)
+    return snapshot
+  }
 }
 
 function matches(item, term) {

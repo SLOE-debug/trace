@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { audit, read, sha } from './replay.mjs'
 import { stats, summarize } from './stats.mjs'
+import { markdown } from './markdown.mjs'
 import { variants } from './order.mjs'
 
 const timing = read('timing.json'), memory = read('memory.json')
@@ -37,6 +38,8 @@ const summary = summarize(samples)
 for (const row of summary) {
   const batch = samples.filter(s => s.engine === row.engine && s.op === row.op)
   batch.sort((a, b) => a.round - b.round)
+  const { gc, gc95 } = stats(batch, ['gc'])
+  Object.assign(row, { gc, gc95, gcRounds: batch.filter(s => s.gc > 0).length })
   row.series = {
     dom: batch.map(r => r.dom),
     present: batch.map(r => r.present),
@@ -60,10 +63,15 @@ const stress = cycles.runs.map(({ engine, group, rounds, baseline, detached }) =
     listeners: Math.max(...rounds.map(row => row.listeners - baseline.listeners))
   }
 })
+const cold = read('cold.json')
+const controls = cold.map(({ scheduling, rounds, reference, retries, summary }) =>
+  ({ scheduling, rounds, reference, retries: retries.length, summary }))
 const observations = JSON.stringify({ timing, memory, sizes, hashes, evidence, cycles })
-const report = { at, chrome, stress, versions, rounds, n: samples.length, rejected, summary,
+const report = { at, chrome, stress, controls, coldSha: sha(JSON.stringify(cold)), versions, rounds, n: samples.length, rejected, summary,
   memoryRounds: memory.rounds, memoryN: memory.samples.length, memory: heapSummary(memory.samples),
   sizes, sha256: sha(observations), traces: Object.keys(hashes).length }
 writeFileSync(resolve(out, 'observations.json'), observations)
+writeFileSync(resolve(out, 'cold.json'), JSON.stringify(cold))
 writeFileSync(resolve(out, 'results.json'), JSON.stringify(report))
+writeFileSync(resolve(out, 'RESULTS.md'), markdown(report))
 console.log('复核通过', { samples: samples.length, traces: report.traces, memory: memory.samples.length, sha: report.sha256 })

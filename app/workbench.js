@@ -1,5 +1,5 @@
 import { effect, html, mount, onTrace } from '../trace.js'
-import { createBoard, createViewState } from './model.js'
+import { createBoard, createViewState, shareSummary } from './model.js'
 import { createCommands } from './commands.js'
 import { header, sidebar } from './navigation.js'
 import { table } from './table.js'
@@ -86,7 +86,7 @@ export function start(host, plugin, viewport) {
       output.textContent = message
       timer = setTimeout(() => { output.textContent = '' }, 3600)
     })
-    const ctx = { board, view, actions, viewport }
+    const ctx = { board, view, actions, viewport, summary: shareSummary(board) }
     interactions(host, ctx)
     return html`
       ${header(ctx)}

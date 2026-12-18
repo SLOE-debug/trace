@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createBoard, createViewState } from '../app/model.js'
+import { createBoard, createViewState, shareSummary } from '../app/model.js'
 import { priorities } from '../app/tickets.js'
 import { effect, subscriptions } from '../trace.js'
 
@@ -69,4 +69,36 @@ test('改变方向复用两种顺序，只在相关筛选或排序字段变化�
     assert.equal(board.all[0].id, 1)
   } finally { stop() }
   assert.equal(subscriptions(), 0)
+})
+
+test('顶栏与筛选按钮共用一次工单汇总订阅，更新、换读者和卸载不复制整表依赖', async () => {
+  const before = subscriptions()
+  const visible = []
+  let board, read, stopFirst, single
+  const stop = effect(() => {
+    board = createBoard()
+    read = shareSummary(board)
+    stopFirst = effect(() => { visible[0] = read().hours })
+    single = subscriptions()
+    for (const [i, name] of ['待处理', '进行中', '已完成'].entries())
+      effect(() => { visible[i + 1] = read().counts[name] })
+  })
+  try {
+    assert.ok(single >= before + 1000)
+    assert.ok(subscriptions() <= single + 3, '三个按钮重复订阅了千行字段')
+    const ticket = board.items[1]
+    for (const status of ['已完成', '进行中', '待处理']) {
+      ticket.status = status
+      ticket.hours += 1
+      assert.equal(read().hours, board.hours)
+      await Promise.resolve()
+      assert.deepEqual(visible, [board.hours, ...Object.values(board.counts)])
+      assert.ok(subscriptions() <= single + 3)
+    }
+    stopFirst()
+    ticket.status = '进行中'
+    await Promise.resolve()
+    assert.deepEqual(visible.slice(1), Object.values(board.counts))
+  } finally { stop() }
+  assert.equal(subscriptions(), before)
 })
