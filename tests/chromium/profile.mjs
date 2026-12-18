@@ -66,7 +66,7 @@ async function reverseBench(page) {
 
 const lab = await launch()
 const { browser, page } = lab
-const report = { version: browser.version(), summary: {}, samples: {} }
+const report = { version: browser.version(), mounts: {}, summary: {}, samples: {} }
 
 function record(name, result) {
   assert.equal(result.length, 25)
@@ -81,6 +81,13 @@ try {
   for (const virtual of [false, true]) {
     const mode = virtual ? 'virtual' : 'full'
     await page.goto(base + (virtual ? '?virtual' : ''))
+    await settle(page)
+    report.mounts[mode] = await page.evaluate(async () => {
+      const { subscriptions } = await import('./trace.js')
+      const rows = [...document.querySelector('tbody').children]
+      return { mounted: rows.length, layout: rows.filter(row => row.offsetHeight > 0).length, subscriptions: subscriptions() }
+    })
+    console.log(mode, report.mounts[mode])
     await page.locator('#sort').selectOption('priority')
     await settle(page)
     const trace = await capture(lab, mode, () => sortBoard(page, virtual))

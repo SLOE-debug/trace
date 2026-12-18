@@ -1,7 +1,9 @@
-import { each, html, selector } from '../trace.js'
+import { each, html, raw, selector } from '../trace.js'
 import { code, number, owners } from './tickets.js'
 import { icon } from './icons.js'
 
+// The ticket number is fixed for a row's lifetime. Only the list order needs tracking.
+const ticketKey = item => raw(item).id
 const labels = { id: '编号', priority: '优先级', hours: '工时' }
 
 function heading({ view, actions }, key) {
@@ -93,7 +95,7 @@ export function table(ctx) {
             </tr>
           </thead>
           <tbody role="rowgroup" @click=${click} @animationend=${finishFlash}
-            @animationcancel=${finishFlash}>${rows(() => view.visible, item => item.id, item => row(item, marked, current))}</tbody>
+            @animationcancel=${finishFlash}>${rows(() => view.visible, ticketKey, item => row(item, marked, current))}</tbody>
         </table>
         ${() => view.visible.length ? null : html`
           <div class="empty">
