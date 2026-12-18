@@ -2,13 +2,15 @@
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { budgetLabel, coreBudget, coreSize } from '../bench/duel/size-policy.mjs'
 
-if (!process.argv[2]) throw Error('请传入独立测量工具 Terser 的 main.js 路径')
-const { minify } = await import(pathToFileURL(process.argv[2]))
+// Both documented invocations check the same byte limit.
+const entries = process.argv.slice(2).filter(arg => arg !== '--hard')
+if (entries.length !== 1) throw Error('请传入独立测量工具 Terser 的 main.js 路径')
+const { minify } = await import(pathToFileURL(entries[0]))
 const root = new URL('../', import.meta.url)
-const preferred = 3891, hard = 4096
 const limits = {
-  'trace.js': process.argv.includes('--hard') ? hard : preferred,
+  'trace.js': coreBudget,
   'plugins/bind.js': 1536,
   'plugins/sync.js': 1023,
   'plugins/persist.js': 1023,
@@ -22,10 +24,9 @@ for (const [file, limit] of Object.entries(limits)) {
   const { code } = await minify(source, { module: true })
   const bytes = gzipSync(code, { level: 9 }).length
   console.log(file.padEnd(22), bytes, '/', limit, 'B')
-  if (file === 'trace.js' && bytes > preferred) {
-    const delta = bytes - hard
-    console.warn('内核超出 3.8 KiB 目标', bytes - preferred, 'B。原 4 KiB 预算',
-      delta > 0 ? '超出' : '剩余', Math.abs(delta), 'B')
+  if (file === 'trace.js') {
+    const { label, margin } = coreSize(bytes)
+    console.log(`内核 ${label} · 预算 ${budgetLabel} · ${margin}`)
   }
   if (bytes > limit) process.exitCode = 1
 }

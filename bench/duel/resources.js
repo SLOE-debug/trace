@@ -1,5 +1,6 @@
 import { each, html } from '../../trace.js'
 import { stress } from './stress.js'
+import { budgetLabel, coreBudget, coreSize } from './size-policy.mjs'
 import { bytes, engines, heap, kb, list, names, options, scenarios } from './model.js'
 
 const scenariosBySize = {
@@ -69,8 +70,11 @@ function bundle(report, engine) {
 
 export function packages(report) {
   const v = report.versions
+  const core = report.sizes.rows.find(row => row.file === 'trace.js').minGzip
+  const { label, margin } = coreSize(core)
   return html`<section id="packages">
-    <div class="controls"><h2>模块体积</h2><span>Terser ${v.terser} · gzip 9</span></div>
+    <div class="controls"><h2>模块体积</h2><strong>内核 ${label}</strong><span>Terser ${v.terser} · gzip 9</span></div>
+    <p class="explain">内核压缩后再 gzip 为 ${bytes(core)}，预算 ${budgetLabel}（${bytes(coreBudget)}），${margin}。KB 按 1,024 B 换算，保留一位小数。</p>
     <div class="bundles">${bundle(report, 'trace')}${bundle(report, 'vue')}</div>
     <div class="note">
       <p>原文件是可读的 Trace 源码和 Vue 官方生产文件。统一压缩后分别 gzip 相加，Trace 共 ${bytes(totals(report, 'trace', 'minGzip'))}，Vue 组合共 ${bytes(totals(report, 'vue', 'minGzip'))}。1 KiB 为 1,024 字节。</p>

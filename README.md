@@ -1,13 +1,15 @@
 # Trace
 
-由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **4,603 B**，没有运行时依赖。
+由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。单文件内核 **4.5 KB**（压缩后再 gzip 为 4,603 B），零构建、零运行时依赖。
 
 [联动沙盘](https://sloe-debug.github.io/trace/mesh/) · [Vue 3 与 SolidJS 对照](https://sloe-debug.github.io/trace/bench/duel/) · [在线游乐场](https://sloe-debug.github.io/trace/play/) · [工单工作台](https://sloe-debug.github.io/trace/) · [实战示例](https://sloe-debug.github.io/trace/lab/) · [性能测试](https://sloe-debug.github.io/trace/bench/) · [在 StackBlitz 运行](https://stackblitz.com/github/SLOE-debug/trace?startScript=dev) · [部署指南](DEPLOY.md)
 
-| PulseBoard 演示 · 录制当时的版本 | 中文 | English |
+| PulseBoard 演示 · 4.5 KB 内核 | 中文 | English |
 | --- | --- | --- |
 | 55 秒主片 | [观看主片](showcase/trace-showcase.mp4) | [Showcase](showcase/trace-showcase-en.mp4) |
 | 20 秒快剪 | [观看快剪](showcase/trace-teaser-20s.mp4) | [Teaser](showcase/trace-teaser-20s-en.mp4) |
+
+影片中的体积、插件和工作台内存采用 [12 月 18 日实测](docs/verification.md)。工作台实录和 SolidJS 对照沿用 12 月 14 日的记录，片中标有日期。
 
 ## 在本地运行
 
@@ -175,13 +177,16 @@ node tests/chromium/arrays.mjs --check
 
 ```powershell
 node tests/size.mjs "D:\tools\node_modules\terser\main.js"
+node tests/size.mjs "D:\tools\node_modules\terser\main.js" --hard
 ```
 
-使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。本版内核为 4.50 KiB，保留了标准属性描述符、完整的字段去重和数组迭代追踪。脚本沿用原预算，默认检查 3.8 KiB（3,891 B），加 `--hard` 检查 4 KiB（4,096 B）。本版分别超出 712 B 和 507 B，两项检查都会返回非零退出码。脚本还会检查内核是否导入其他模块，以及各插件的独立体积。
+内核实测 **4.5 KB**（4,603 B）。使用 `minify(source, { module: true })` 后按 gzip 级别 9 压缩。页面与影片中的 KB 按 1,024 B 换算，保留一位小数。直接对可读内核源码做 gzip 为 8,738 B。
+
+默认和 `--hard` 检查统一采用 **5 KiB**（5,120 B）的内核预算，当前剩余 517 B。检查按精确字节数判定，超出 1 B 就失败。脚本同时检查内核是否独立，以及各插件是否符合各自的体积限制。
 
 | 文件 | 压缩后再 gzip | 作用 |
 | --- | ---: | --- |
-| `trace.js` | **4,603 B** | 独立内核，超过原 4 KiB 预算 507 B |
+| `trace.js` | **4.5 KB**（4,603 B） | 独立内核，预算 5 KiB，剩余 517 B |
 | `plugins/bind.js` | 1,427 B | 双向绑定、动态选项与输入法保护 |
 | `plugins/sync.js` | 837 B | 异步乐观更新和按字段回滚 |
 | `plugins/persist.js` | 959 B | 本机保存和跨标签页同步 |

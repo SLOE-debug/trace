@@ -127,6 +127,13 @@ async function resources(data) {
       }
     }
   }
+  const core = data.sizes.rows.find(row => row.file === 'trace.js').minGzip
+  const budget = 5 * 1024
+  assert.equal(await get('#packages .controls strong').innerText(), '内核 ' + (core / 1024).toFixed(1) + ' KB')
+  const summary = await get('#packages .explain').innerText()
+  const margin = (core > budget ? '超出 ' : '剩余 ') + Math.abs(budget - core).toLocaleString('en-US') + ' B'
+  for (const label of ['5 KiB', core.toLocaleString('en-US') + ' B', '5,120 B', margin])
+    assert.ok(summary.includes(label), '体积说明缺少 ' + label)
   for (const [index, engine] of ['trace', 'vue'].entries()) {
     const files = data.sizes.rows.filter(r => r.engine === engine)
     const actual = await get('#packages tfoot tr').nth(index).locator('td').allInnerTexts()

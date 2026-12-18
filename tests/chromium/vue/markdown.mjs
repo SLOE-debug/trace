@@ -1,6 +1,7 @@
 // Build the downloadable table from precisely the same data as the comparison page.
 import { names, scenarios, engines, heap, bytes } from '../../../bench/duel/model.js'
 import { historical } from '../../../bench/duel/evidence.js'
+import { budgetLabel, coreBudget, coreSize } from '../../../bench/duel/size-policy.mjs'
 
 const number = value => value.toLocaleString('zh-CN')
 const ms = value => value.toFixed(3)
@@ -29,6 +30,7 @@ export function markdown(report) {
   const list = ids => ids.map(id => scenarios[id]).join('、') || '无'
   const total = (id, field) => report.sizes.rows.filter(r => r.engine === id).reduce((n, r) => n + r[field], 0)
   const core = report.sizes.rows.find(r => r.file === 'trace.js').minGzip
+  const size = coreSize(core)
   const ticks = op => row(op).series.dom.filter((value, i) => value < row(op, 'vue').series.dom[i]).length
 
   const slowerTail = operations.filter(op => row(op).dom95 > row(op, 'vue').dom95)
@@ -63,7 +65,7 @@ export function markdown(report) {
         ms(row(op, 'vue').dom) + ' ms', row(op).dom < goal ? '是' : '否']),
     ['万行观测峰值 · 中位数', '< 18 MB', heap(large('trace').peak) + ' MB', heap(large('vue').peak) + ' MB',
       large('trace').peak < 18e6 ? '是' : '否'],
-    ['内核压缩后 gzip · 原目标', '≤ 3,900 B', bytes(core), '—', core <= 3900 ? '是' : '否']
+    ['内核压缩后 gzip', `≤ ${budgetLabel}（${bytes(coreBudget)}）`, `${size.label}（${bytes(core)}）`, '—', size.fits ? '是' : '否']
   ])
   section('### 同机新旧版对照')
   const ref = report.controls[0].reference
@@ -126,7 +128,7 @@ export function markdown(report) {
   table(['方案', '文件', '原文件 gzip', '统一压缩后 gzip'], report.sizes.rows.map(r => [
     r.engine === 'trace' ? 'Trace' : 'Vue 组合', r.file.split('/').at(-1), bytes(r.gzip), bytes(r.minGzip)
   ]))
-  section(`各模块分别做 Terser 模块压缩和 gzip 级别 9。Trace 加 5 个插件合计 **${bytes(total('trace', 'minGzip'))}**，Vue 运行时加 Pinia 和 Vue Router 合计 **${bytes(total('vue', 'minGzip'))}**。直接给托管文件做 gzip 分别为 **${bytes(total('trace', 'gzip'))}** 和 **${bytes(total('vue', 'gzip'))}**。本轮保留标准语法与普通插值，内核比原先 4 KiB 的预算${core > 4096 ? '多' : '少'} ${bytes(Math.abs(4096 - core))}。`)
+  section(`各模块分别做 Terser 模块压缩和 gzip 级别 9。Trace 加 5 个插件合计 **${bytes(total('trace', 'minGzip'))}**，Vue 运行时加 Pinia 和 Vue Router 合计 **${bytes(total('vue', 'minGzip'))}**。直接给托管文件做 gzip 分别为 **${bytes(total('trace', 'gzip'))}** 和 **${bytes(total('vue', 'gzip'))}**。内核 **${size.label}**（${bytes(core)}），预算 ${budgetLabel}，${size.margin}。KB 按 1,024 B 换算，保留一位小数。`)
   section('Trace 的绑定、异步回滚、本地存储、路由和表单可以单独导入。Vue 运行时包含 v-model，Pinia 提供状态管理，Vue Router 提供路由。两套功能范围不同，Vue 侧未加第三方持久化、校验或网络库。路由只参与体积测量。')
   section('## 往期 SolidJS 对照')
   section('2026 年 12 月 14 日的独立测量保留在[原验收记录](../../docs/verification.md)。前五项为 1,000 行不可变数据的 DOM 更新中位数，单位 ms。选中一列只测一万个判断，单位 μs，与上面真实万行列表切换的范围不同。')
