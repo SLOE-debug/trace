@@ -23,6 +23,9 @@ const unmount = mount(document.querySelector('#app'), () => {
 
 ## 编写规则
 - store 只深度代理普通对象和数组。请从代理读写。Date、Map、Set、函数、DOM 等按原值透传。
+- 把同一个原始对象或数组交给不同 store，会共享通知。跨容器比较身份时用 raw(a) === raw(b)。
+- 直接改原始对象不会通知。数组的 indexOf、lastIndexOf、includes 可以传原对象或任一入口的代理。
+- 多个位置引用同一个对象时，从要记录的入口写入。持有的别名按最近读取路径记录，搬移后会找新路径。
 - 计算值用对象字面量 get 属性，保持纯函数。不要在 getter 内启动请求、写状态或创建 effect。
 - effect(fn) 立即运行，自动收集同步读取。可返回清理函数，重跑前和退出作用域时执行。
 - 在 mount、条件分支或行渲染中创建局部 store。离开页面时调用 unmount()。
@@ -32,8 +35,10 @@ const unmount = mount(document.querySelector('#app'), () => {
 - 事件用 @input=${e => s.text = e.target.value}。ref=${el => el.focus()} 在挂载后调用一次。
 - ref 回调可以返回清理函数。事件或 ref 请占整个属性值。动态标签名、动态属性名不受支持。
 - 节点可以返回 html、each、boundary 或 null。SVG 用 <svg> 包裹，子模板自动继承 SVG 命名空间。
-- each(read, key, render) 的 key(item, index) 必须唯一。render(item) 返回 html 模板。
+- each(read, key, render) 的 key(item, index) 必须唯一。render(item) 返回 html 模板或新建的原生 Element。
+- 手写元素时可用 effect 更新文本，用 own 移除手写事件。模板里的事件由内核管理。
 - 按业务 id 保持节点身份。按位置复用只适用于焦点和局部状态应留在原位置的内容。
+- fill、copyWithin 可能产生重复对象。展示重复项或稀疏槽位请用 (_, i) => i，并处理 undefined。
 - selector(() => selectedId) 在列表外创建一次，行内使用 ${() => selected(id)}。
 - boundary(render, error => html`<p>${String(error)}</p>`) 隔离渲染错误，重建边界可重试。
 - 事件和异步请求由业务代码捕获错误。own(cleanup) 注册清理，isolate(fn) 脱离当前作用域。
@@ -49,11 +54,20 @@ const unmount = mount(document.querySelector('#app'), () => {
 
 ## 可选插件
 ```js
+import { bind, isEditing } from './plugins/bind.js'
 import { sync } from './plugins/sync.js'
 import { persist } from './plugins/persist.js'
 import { form } from './plugins/form.js'
 import { router } from './plugins/router.js'
 ```
+- <input ref=${bind(card, 'title')}> 做双向绑定。目标会切换时写 bind(() => editor.current, 'title')。
+- 支持 text、textarea、number、range、radio、checkbox、select、select multiple、纯文本 contenteditable。
+- 复选框绑布尔值，多选组和多选列表绑数组。value 默认是字符串，.item=${person} 可绑定对象。
+- 动态选项用 each 生成，bind 第三个参数传 { by: person => person.id }，暂缺的选项不会清空模型。
+- { trim: true, lazy: true } 在 change 或失焦后写入，{ debounce: 200 } 等待输入停顿，单位毫秒。
+- { number: true } 读数字，空值写 null。number 和 range 默认启用。不要同时手写 .value 或 .checked。
+- { tx: '编辑标题', transaction: pane.tx } 将编辑记到指定域。不传 tx 则直接写入。
+- 输入法合成时不要重建控件。isEditing(el) 标记尚未提交的输入，卸载会取消待写入的计时器。
 - await sync(item, { title }, send) 立即更新。send(patch, signal) 返回确认字段或空值，失败抛错。
 - 调用处用 try/catch。fetch 的非成功状态须显式抛错。不得跨 await 长期开着 tx。
 - 只写目标对象的直接可写字段。嵌套更新应把子对象作为目标。旧回复不能覆盖新提交。
@@ -70,4 +84,4 @@ import { router } from './plugins/router.js'
 - 打开 /tests/ 后调用 await (await import('./checks.js')).runChecks('all')。
 - 结果包含 ok、cases、before、after、ms、error。检查 ok 为 true 且 after 等于 before。
 - 命令行运行 node --test tests/*.test.mjs。类型样例见 tests/types.ts 和 tests/types.js。
-- 工作台位于 /，实战示例位于 /lab/，列表测试位于 /bench/。只有演示草稿会写入本机存储。
+- 站点下的 lab/ 有实战示例，mesh/ 可试多处联动并自检，play/ 可编辑示例，bench/duel/ 有实测对照。

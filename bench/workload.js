@@ -1,5 +1,6 @@
-import { html, mount, selector, store } from '../trace.js'
+import { mount, selector, store } from '../trace.js'
 import { rowWindow } from '../plugins/row-window.js'
+import { fixedId, nativeRow } from './row.js'
 
 const areas = ['排期', '工单', '日历', '合同', '结算', '项目', '库存', '验收']
 const tasks = ['核对明细', '校对字段', '调整排序', '补充说明', '确认交付']
@@ -30,13 +31,10 @@ export function create(host, size, virtual = false) {
       get order() { return this.descending ? ids.toReversed() : ids }
     }, 'bench')
     const selected = selector(() => state.current)
-    function row(item) {
-      const id = item.id
-      return html`<tr role="row" data-id=${id} ?data-current=${() => selected(id)}><td role="cell">${id}</td><td role="cell">${() => item.title}</td><td role="cell">${item.owner}</td><td role="cell">${item.hours}</td></tr>`
-    }
+    const row = nativeRow(selected, true)
     return virtual
       ? viewport.rows(() => state.order, id => id, id => row(state.rows[id - 1]))
-      : viewport.rows(() => state.rows, item => item.id, row)
+      : viewport.rows(() => state.rows, fixedId, row)
   })
   viewport.attach(host)
   return { state, unmount }

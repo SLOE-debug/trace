@@ -53,17 +53,14 @@
   .topbar { padding: 0 16px }
   #site-links a { padding-inline: 8px }
 }
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   #app .site-primary { gap: 8px }
   #app .nav-toggle { display: inline-flex }
 }
 @media (max-width: 680px) {
   .topbar { gap: 8px; padding: 0 12px }
   .site-primary { gap: 8px }
-  .site-brand { font-size: 0; gap: 0 }
   .topbar > a { padding-inline: 4px }
-}
-@media (max-width: 540px) {
   .site-primary .nav-toggle { display: inline-flex }
   .site-brand { gap: 8px; font-size: 16px }
 }

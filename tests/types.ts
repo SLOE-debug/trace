@@ -1,13 +1,14 @@
 // Compile only with --noEmit. The browser does not consume this file.
 import {
   type Ref, type Template, type TraceRecord, boundary, createTrace, each, effect,
-  getStores, history, html, isolate, mount, onTrace, own, selector, store, tx
+  getStores, history, html, isolate, mount, onTrace, own, raw, selector, store, tx
 } from '../trace.js'
 import { rowWindow } from '../plugins/row-window.js'
 import { persist } from '../plugins/persist.js'
 import { router } from '../plugins/router.js'
 import { form } from '../plugins/form.js'
 import { sync } from '../plugins/sync.js'
+import { bind, isEditing } from '../plugins/bind.js'
 import { inspect } from '../trace-inspector.js'
 
 const model = store({
@@ -15,6 +16,7 @@ const model = store({
   get count(): number { return this.rows.length }
 })
 const label: string = model.rows[0].label
+const originalLabel: string = raw(model.rows[0]).label
 // @ts-expect-error 嵌套字段保留类型
 model.rows[0].label = 2
 // @ts-expect-error 原生 getter 只读
@@ -43,6 +45,11 @@ const view: Template = html`<section>
   ${boundary(() => '内容', error => String(error))}
 </section>`
 rowWindow().rows(() => model.rows, item => item.id, item)
+each(() => model.rows, item => item.id, item => {
+  const cell = document.createElement('div')
+  effect(() => { cell.textContent = item.label })
+  return cell
+})
 mount(document.body, () => view)
 inspect(document.querySelector('footer')!, 20)
 const rec: TraceRecord | undefined = history.nextRedo
@@ -80,3 +87,17 @@ await sync(row, { label }, () => {})
 sync(row, { id: '坏值' }, async () => {})
 // @ts-expect-error 未定义字段
 sync(row, { other: 1 }, async () => {})
+
+const labelBinding: Ref<HTMLInputElement> = bind(() => row, 'label', {
+  tx: '更改标题', transaction: pane.tx, debounce: 120, trim: true
+})
+html`<input ref=${labelBinding}><select multiple ref=${bind(row, 'tags', { by: tag => tag.toUpperCase() })}></select>`
+bind({ owner: row }, 'owner', { by: item => item.id })
+bind(model, 'current', { number: true })
+const editing: boolean = isEditing(document.body)
+// @ts-expect-error 不存在的字段
+bind(row, 'missing')
+// @ts-expect-error 多选标签的元素为字符串
+bind(row, 'tags', { by: tag => tag.id })
+// @ts-expect-error 防抖间隔必须是数字
+bind(row, 'label', { debounce: true })

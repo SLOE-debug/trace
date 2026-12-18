@@ -1,5 +1,7 @@
 import { subscriptions } from '../trace.js'
 import { checkTemplates } from './templates.js'
+import { checkBind } from './bind.js'
+import { checkShared } from './shared-dom.js'
 import { checkDOM } from './dom.js'
 import { checkKeyed } from './keyed.js'
 import { checkBoard } from './board.js'
@@ -11,7 +13,7 @@ import { checkPractical } from './practical.js'
 const buttons = document.querySelectorAll('article button')
 const result = document.querySelector('#result')
 const list = document.querySelector('ol')
-const functional = [checkTemplates, checkDOM, checkKeyed, checkProjection, checkWindow, checkBoard, checkPractical]
+const functional = [checkTemplates, checkDOM, checkKeyed, checkShared, checkBind, checkProjection, checkWindow, checkBoard, checkPractical]
 const suites = { functional, layout: [checkLayout], all: [...functional, checkLayout] }
 
 // Exposed only on this isolated test page. No access to another page's stores.

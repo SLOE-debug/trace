@@ -8,9 +8,9 @@ const output = join(root, 'dist')
 const types = new Set(['.css', '.js', '.mjs', '.html', '.json', '.md', '.svg', '.txt', '.ts'])
 const entries = [
   'index.html', 'main.js', 'llms.txt', 'pulse.svg', 'trace.js', 'trace.d.ts',
-  'trace-inspector.js', 'trace-inspector.d.ts', 'app', 'styles', 'plugins', 'bench', 'lab', 'play',
+  'trace-inspector.js', 'trace-inspector.d.ts', 'app', 'styles', 'plugins', 'bench', 'lab', 'mesh', 'play',
   // References in bench/RESULTS.md and docs/verification.md.
-  'docs/verification.md', 'tests/size.mjs', 'tests/chromium/README.md',
+  'docs/verification.md', 'tests/size.mjs', 'tests/chromium/README.md', 'tests/chromium/vue/README.md',
   'tests/chromium/ab.mjs', 'tests/chromium/browser.mjs', 'tests/chromium/timing.mjs'
 ]
 const temp = await mkdtemp(join(root, '.site-'))

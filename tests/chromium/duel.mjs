@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { base, launch, settle } from './browser.mjs'
+import { engines, scenarios } from '../../bench/duel/model.js'
+
+const { page, browser, check } = await launch()
+const get = selector => page.locator(selector)
+const bad = []
+page.on('response', response => {
+  if (response.status() >= 400) bad.push([response.status(), response.url()])
+})
+page.on('pageerror', e => bad.push(e.message))
+
+function rank(values, q) {
+  return values.toSorted((a, b) => a - b)[Math.ceil(q * values.length) - 1]
+}
+
+async function metrics(data, meta) {
+  const options = get('#results > .controls [role=group]').first()
+  const tail = get('#results > .controls [role=group]').last()
+  const entries = Object.keys(scenarios)
+  for (const [index, metric] of ['dom', 'present', 'delta'].entries()) {
+    await options.locator('button').nth(index).click()
+    for (const q of [0.5, 0.95]) {
+      await tail.locator('button').nth(q === 0.5 ? 0 : 1).click()
+      const lines = await get('#cases .case').evaluateAll(rows =>
+        rows.map(row => Array.from(row.cells, cell => cell.innerText.trim())))
+      assert.equal(lines.length, entries.length)
+      for (const [i, op] of entries.entries()) {
+        assert.equal(lines[i][0], scenarios[op])
+        for (const [j, engine] of engines.entries()) {
+          const bucket = data.samples.filter(s => s.engine === engine && s.op === op)
+          if (engine === 'native' && i >= 10) {
+            assert.equal(lines[i][j + 1], '—')
+            assert.equal(bucket.length, 0)
+            continue
+          }
+          assert.equal(bucket.length, data.rounds)
+          const nums = bucket.map(s => metric === 'delta' ? (s.after - s.before) / 1024 : s[metric])
+          assert.equal(lines[i][j + 1], rank(nums, q).toFixed(metric === 'delta' ? 2 : 3))
+        }
+      }
+    }
+  }
+  for (const [i, name] of Object.values(scenarios).entries()) {
+    await get('#cases .case button').nth(i).click()
+    assert.equal(await get('#detail h3').innerText(), name)
+    assert.equal(await get('#detail tbody tr').count(), i === entries.indexOf('input') ? 8 : 7)
+    const rows = meta.summary.filter(r => r.op === entries[i])
+    const pipeline = await get('#detail tbody tr').evaluateAll(lines =>
+      lines.map(r => Array.from(r.cells).slice(1).map(td => td.textContent.trim())))
+    for (const [index, key] of ['dom', 'style', 'layout', 'prepaint', 'paint', 'paintEnd', 'present'].entries()) {
+      assert.deepEqual(pipeline[index], rows.map(r => r[key + '95'].toFixed(3)))
+    }
+    await graph(rows, i === 0)
+    if (i === 1 || i === 11) await distribution(rows)
+  }
+  await get('#detail details:not(.spread) summary').first().click()
+  const top = meta.summary.find(r => r.engine === 'trace' && r.op === 'options').hot.top
+  assert.deepEqual(await get('#detail details[open] .hot code').allTextContents(), top.map(t => t[0]))
+  console.log('55 组 × 3 个指标 × 2 个分位数逐格匹配，管线、火焰图和 CPU 采样切换通过')
+}
+
+async function graph(rows, zoom) {
+  const dlg = get('dialog.flame'), bars = dlg.locator('.flame-tree button')
+  const nodes = tree => 1 + tree[2].reduce((n, child) => n + nodes(child), 0)
+  const before = await page.evaluate(async () => (await import('../../trace.js')).subscriptions())
+  await get('.show-flame').click()
+  assert.equal(await dlg.isVisible(), true)
+  for (const [i, { hot }] of rows.entries()) {
+    await dlg.locator('.switch button').nth(i).click()
+    assert.equal(hot.n, hot.tree[1])
+    assert.equal(await bars.count(), nodes(hot.tree))
+    assert.equal(await bars.first().textContent(), hot.tree[0])
+    if (zoom) {
+      const child = hot.tree[2][0]
+      await bars.nth(1).click()
+      assert.equal(await bars.count(), nodes(child))
+      assert.equal(await bars.first().textContent(), child[0])
+      await dlg.getByText('上一级', { exact: true }).click()
+      assert.equal(await bars.count(), nodes(hot.tree))
+    }
+  }
+  if (zoom) await page.keyboard.press('Escape')
+  else await dlg.getByText('关闭', { exact: true }).click()
+  await bars.first().waitFor({ state: 'detached' })
+  assert.equal(await page.evaluate(async () => (await import('../../trace.js')).subscriptions()), before)
+}
+
+async function distribution(rows) {
+  const view = get('.spread'), dots = view.locator('.point')
+  await view.locator('summary').click()
+  await dots.first().waitFor({ state: 'attached' })
+  const metric = get('#results > .controls [role=group]').first().locator('button')
+  for (const [j, key] of ['dom', 'present', 'delta'].entries()) {
+    await metric.nth(j).click()
+    assert.equal(await dots.count(), rows.length * rows[0].n)
+    const matrix = await view.locator('tbody tr').evaluateAll(lines =>
+      lines.map(r => Array.from(r.cells).slice(1).map(td => td.textContent.trim())))
+    assert.equal(matrix.length, rows[0].n)
+    for (const [k, values] of matrix.entries()) {
+      assert.deepEqual(values, rows.map(r => key === 'delta'
+        ? (r.series[key][k] / 1024).toFixed(2) : r.series[key][k].toFixed(3)))
+    }
+  }
+  await view.locator('summary').click()
+  await dots.first().waitFor({ state: 'detached' })
+}
+
+async function resources(data) {
+  const select = get('#memory select')
+  assert.equal(await select.locator('option').count(), 9)
+  for (const q of [0.5, 0.95]) {
+    await get('#memory button').nth(q === 0.5 ? 0 : 1).click()
+    for (let i = 0; i < 9; i++) {
+      const [id] = await select.selectOption({ index: i })
+      const rows = await get('#memory .wide tbody tr').evaluateAll(rows =>
+        rows.map(row => Array.from(row.cells, cell => cell.innerText.trim())))
+      const ids = engines.filter(engine => engine !== 'native' || /^(list|large)-/.test(id))
+      assert.equal(rows.length, ids.length)
+      for (const [j, engine] of ids.entries()) {
+        const bucket = data.memory.samples.filter(r => r.engine === engine && r.group + '-' + r.op === id)
+        assert.equal(bucket.length, data.memory.rounds)
+        const values = ['baseline', 'peak', 'steady', 'settled', 'idle'].map(key =>
+          (rank(bucket.map(r => key === 'peak' ? r.peak : r[key].heap), q) / 1e6).toFixed(2))
+        assert.deepEqual(rows[j].slice(1, 6), values)
+      }
+    }
+  }
+  for (const [index, engine] of ['trace', 'vue'].entries()) {
+    const files = data.sizes.rows.filter(r => r.engine === engine)
+    const actual = await get('#packages tfoot tr').nth(index).locator('td').allInnerTexts()
+    for (const [col, key] of ['gzip', 'minGzip'].entries()) {
+      const total = files.reduce((a, r) => a + r[key], 0)
+      assert.equal(actual[col], (total / 1024).toFixed(2) + ' KiB')
+    }
+  }
+  await get('#memory .stress summary').click()
+  const stress = await get('.stress tbody tr').evaluateAll(lines =>
+    lines.map(r => Array.from(r.cells).slice(2).map(td => td.textContent.trim())))
+  assert.equal(stress.length, 13)
+  for (const [i, { rounds, baseline }] of data.cycles.runs.entries()) {
+    const nodes = rounds.map(r => r.nodes - baseline.nodes)
+    assert.equal(rounds.length, 24)
+    const total = rounds.reduce((sum, r) => sum + r.watched, 0)
+    assert.deepEqual(stress[i], [total.toLocaleString('zh-CN'), '0', String(nodes[0]), String(nodes.at(-1)),
+      Math.min(...nodes) + ' ～ ' + Math.max(...nodes),
+      String(Math.max(...rounds.map(r => r.listeners - baseline.listeners)))])
+  }
+  assert.equal(await get('#solid tbody tr').count(), 3)
+  console.log('9 组内存数据、13 组反复卸载、两套体积和 SolidJS 历史表通过')
+}
+
+async function layout() {
+  for (const width of [1440, 1200, 1080, 1061, 820, 681, 680, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await settle(page)
+    const sizes = await page.evaluate(() => [
+      document.documentElement.scrollWidth - innerWidth,
+      ...Array.from(document.querySelectorAll('.topbar,main,section,.controls'), el => el.scrollWidth - el.clientWidth)
+    ])
+    assert.ok(sizes.every(n => n <= 1), width + 'px 溢出 ' + sizes)
+  }
+  console.log('九种屏宽均无页面横向溢出')
+}
+
+try {
+  page.setDefaultTimeout(12000)
+  await page.goto(base + 'bench/')
+  await get('.reports a').first().click()
+  await get('#cases').waitFor()
+  assert.equal(page.url(), base + 'bench/duel/')
+  const { source, meta } = await page.evaluate(async () => ({
+    source: await (await fetch('./observations.json')).text(),
+    meta: await (await fetch('./results.json')).json()
+  }))
+  assert.equal(createHash('sha256').update(source).digest('hex'), meta.sha256)
+  const data = JSON.parse(source)
+  assert.equal(Object.keys(data.evidence).length, 63)
+  await metrics(data.timing, meta)
+  await resources(data)
+  await layout()
+  const hrefs = await get('#site-links a').evaluateAll(links => links.map(link => link.href))
+  assert.deepEqual(hrefs, ['', 'lab/', 'mesh/', 'play/', 'bench/'].map(path => base + path))
+  assert.deepEqual(bad, [])
+  check()
+  console.log('读数 SHA-256、站点子路径和跳转通过', base)
+} finally { await browser.close() }

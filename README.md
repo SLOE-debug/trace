@@ -1,10 +1,10 @@
 # Trace
 
-由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **3,889 B**，没有运行时依赖。
+由 **Astra 6.3** 打造的原生浏览器前端微核。直接导入一个 ES 模块，用普通对象、原生 getter 和模板字符串开发界面。内核压缩后再 gzip 为 **4,093 B**，没有运行时依赖。
 
-[在线游乐场](https://sloe-debug.github.io/trace/play/) · [工单工作台](https://sloe-debug.github.io/trace/) · [实战示例](https://sloe-debug.github.io/trace/lab/) · [性能测试](https://sloe-debug.github.io/trace/bench/) · [在 StackBlitz 运行](https://stackblitz.com/github/SLOE-debug/trace?startScript=dev) · [部署指南](DEPLOY.md)
+[联动沙盘](https://sloe-debug.github.io/trace/mesh/) · [Vue 3 与 SolidJS 对照](https://sloe-debug.github.io/trace/bench/duel/) · [在线游乐场](https://sloe-debug.github.io/trace/play/) · [工单工作台](https://sloe-debug.github.io/trace/) · [实战示例](https://sloe-debug.github.io/trace/lab/) · [性能测试](https://sloe-debug.github.io/trace/bench/) · [在 StackBlitz 运行](https://stackblitz.com/github/SLOE-debug/trace?startScript=dev) · [部署指南](DEPLOY.md)
 
-| PulseBoard 演示 | 中文 | English |
+| PulseBoard 演示 · 录制当时的版本 | 中文 | English |
 | --- | --- | --- |
 | 55 秒主片 | [观看主片](showcase/trace-showcase.mp4) | [Showcase](showcase/trace-showcase-en.mp4) |
 | 20 秒快剪 | [观看快剪](showcase/trace-teaser-20s.mp4) | [Teaser](showcase/trace-teaser-20s-en.mp4) |
@@ -25,11 +25,13 @@ python -m http.server 4173 --bind 127.0.0.1
 
 预览使用仅允许脚本的隔离 iframe。页面读取本地模块，在预览内用导入映射提供 `trace` 和 `plugins/sync.js` 等名称。复制到普通页面时，可把这两个导入名分别换成相对路径 `./trace.js` 和 `./plugins/sync.js`，并准备一个 `<div id="app"></div>`。断网示例使用模拟服务。预览无法访问工作台的存储，跨标签页持久化请在实战页验证。
 
-[实战接入指南](docs/practical.md) · [本版验收记录](docs/verification.md) · [类型声明](trace.d.ts) · [AI 编写与自检说明](llms.txt)
+[实战接入指南](docs/practical.md) · [双向绑定与引用](docs/bind.md) · [同机复测](tests/chromium/vue/README.md) · [往期验收记录](docs/verification.md) · [类型声明](trace.d.ts) · [AI 编写与自检说明](llms.txt)
 
 单独使用框架只需复制 `trace.js`。想试异步保存时，打开“实战示例”，点击“推进状态”。再勾选“模拟断网”，提交后马上填写备注。未确认的状态会恢复，备注会保留。切换标签页、重载草稿、独立撤销和局部错误恢复也可以在此页试用。
 
-“浏览器实测报告”保留了此前列表重排专项的完整轨迹读数和两版 SolidJS 对照。新版单文件内核的结果单独放在本版验收记录。列表性能测试在当前浏览器实际运行，不使用报告里的数据。
+打开[联动沙盘](http://127.0.0.1:4173/mesh/)，试试一边编辑标题，一边看置顶、排期和表单同步。点击“数组变异连击”后按 Ctrl+Z 撤销、Ctrl+Y 重做。右上角会逐项比对原始数据、文本、控件、选项顺序和汇总。输入法合成或等待防抖时显示“输入中”，发现差异会点明位置。
+
+[Trace、Vue 3 和 Vue + Pinia 的同机实测](http://127.0.0.1:4173/bench/duel/)同时展示 DOM 写入、按帧编号确认的呈现时间、JS 堆和模块体积。可以切换中位数、P95，查阅[完整对比表和瓶颈分析](bench/duel/RESULTS.md)，下载[逐轮读数](bench/duel/observations.json)或运行[独立复测脚本](tests/chromium/vue/README.md)。前十个场景另列 Trace 原生行的耗时。点选行可查看布局、绘制和 CPU 火焰图。历史 SolidJS 对照单独标明测试范围。
 
 ### 试用工作台
 
@@ -91,11 +93,32 @@ const unmount = mount(document.querySelector('#app'), () => {
 | `tx(label, fn)` | 同步事务。成功后进入历史，异常时逆序回滚并原样抛出。嵌套成功合入外层，内层失败可单独回滚。需要乐观保存时，在事务外调用独立的 `sync` 插件。 |
 | `effect(fn)` | 立即执行并追踪同步读取。返回停止函数。回调返回的清理函数会在重跑前和销毁时执行。 |
 | `html` | 首次解析时记录插值位置和绑定类型，后续克隆直接按路径找节点。非函数值只写一次。动态文本写入文本节点。属性既能绑定完整值，也能在引号内混合多个值。内联 SVG 和嵌套图形保留命名空间。`?` 表示布尔属性，`.` 表示 DOM 属性，`@` 表示事件。 |
-| `each(getList, keyFn, renderItem)` | `keyFn(item, index)` 返回唯一键。稳定对象直接传入渲染函数。先跳过两端，再按最长递增子序列移动中间的行。只在确有旧键离开时检查移除项。同键换对象会在相同模板上重新绑定。 |
+| `each(getList, keyFn, renderItem)` | `keyFn(item, index)` 返回唯一键。稳定对象直接传入渲染函数。先跳过两端，再按最长递增子序列移动中间的行。只在确有旧键离开时检查移除项。同键换对象会在相同模板上重新绑定。渲染函数也可返回单个真实元素，见[固定列示例](bench/row.js)。 |
 | `selector(getVal)` | 返回一个判断是否选中的函数。每个值独立订阅，切换只通知旧值和新值，最后一个订阅者离开后停止监听。 |
 | `mount(container, viewFn)` | 建立根作用域并返回卸载函数。根、条件分支和列表项都会清理名下的监听、订阅及局部状态。 |
 
 模板里的 `ref=${el => el.focus()}` 在节点插入后运行一次，可以返回清理函数。`boundary(render, fallback)` 把渲染错误限制在本区域。`createTrace('left')` 创建独立编辑器，同一域内使用它自己的 `store`、`tx`、`history`、`undo` 和 `redo`。详见 [示例和适用范围](docs/practical.md)。
+
+### 共享引用与双向绑定
+
+把同一个成员、卡片或数组放进多个容器，修改任何一个代理，所有读过对应字段的组件都会更新。每个容器仍独立记录写入路径。要一次撤销跨面板操作，让三个容器属于同一个 `createTrace()`。直接改原始数据会绕过通知。
+
+```js
+import { html, mount, store } from './trace.js'
+import { bind } from './plugins/bind.js'
+
+const ticket = { title: '核对明细', tags: ['设计'] }
+const board = store({ cards: [ticket] }, 'board')
+const editor = store({ current: ticket }, 'editor')
+const title = bind(() => editor.current, 'title', { tx: '修改标题' })
+const tags = bind(() => editor.current, 'tags')
+const mirror = html`<input ref=${title}>
+  <label><input type="checkbox" value="设计" ref=${tags}>设计</label>
+  <output>${() => board.cards[0].title}</output>`
+const stop = mount(document.querySelector('#app'), () => mirror)
+```
+
+`bind` 复用 `ref`，独立于内核。支持文本、数字、滑块、单选、多选、动态成员列表和可编辑文本。可选去空格、延迟提交、防抖及独立事务。详见[完整绑定示例](docs/bind.md)和[实战卡片](https://sloe-debug.github.io/trace/lab/#bindings)。
 
 ### 选择列表键
 
@@ -128,10 +151,11 @@ const unmount = mount(document.querySelector('#app'), () => {
 
 [打开独立自检页](http://127.0.0.1:4173/tests/) 并点击“开始自检”，即可在隔离的 DOM 中检查节点身份、绑定清理、焦点及选区、1,000 行全量重排、10 万条按需挂载、草稿、批量操作和失败回滚。点击“检查抽屉与表单布局”可在浏览器中单独测量 1440 × 900 和 1440 × 520 下的下拉框、搜索框及左右栏，并检查 1080 至 1241 像素的工时列。自检页提供可等待的 `runChecks('all')`，返回成功标记、检查名称、订阅基线、结束值和耗时。详见 [llms.txt](llms.txt)。
 
-以下状态测试仅需 Node.js。另有[可选无头浏览器检查](tests/chromium/README.md)，可复测双标签页、浏览器离线和卸载。
+以下状态测试与公开数据复算仅需 Node.js。另有[可选无头浏览器检查](tests/chromium/README.md)，可复测双标签页、浏览器离线和卸载。
 
 ```powershell
 node --test tests/*.test.mjs
+node tests/chromium/vue/check.mjs
 ```
 
 体积测量单独使用项目外的 Terser 5.51.4。测量脚本只在内存中压缩，不改源码，也不参与运行。传入本机测量工具的入口路径即可复测。
@@ -140,15 +164,18 @@ node --test tests/*.test.mjs
 node tests/size.mjs "D:\tools\node_modules\terser\main.js"
 ```
 
-使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。1 KB 按 1,024 字节计，3.8 KB 的整数上限为 3,891 字节。体积脚本会拒绝导入额外模块的内核，或超过目标的文件。
+使用 `minify(source, { module: true })` 和 gzip 级别 9 在内存中独立计量。脚本默认检查 3.8 KiB 目标（3,891 B）。本版新增跨容器共享、稀疏数组恢复和原生行支持，超过目标 202 B，默认检查会报错。命令末尾加 `--hard` 可单独核对 4 KiB 硬上限，目前余 3 B。两种检查都会拒绝内核导入其他模块，也会核对插件各自的限制。
 
 | 文件 | 压缩后再 gzip | 作用 |
 | --- | ---: | --- |
-| `trace.js` | **3,889 B** | 独立内核，硬上限 4,096 B |
-| `plugins/sync.js` | 826 B | 异步乐观更新和按字段回滚 |
+| `trace.js` | **4,093 B** | 独立内核，硬上限 4,096 B |
+| `plugins/bind.js` | 1,419 B | 双向绑定、动态选项与输入法保护 |
+| `plugins/sync.js` | 837 B | 异步乐观更新和按字段回滚 |
 | `plugins/persist.js` | 959 B | 本机保存和跨标签页同步 |
 | `plugins/router.js` | 466 B | 双向 URL 参数和浏览历史 |
 | `plugins/form.js` | 417 B | 文本草稿和字段校验 |
+
+内核加表中五个插件合计 **8,191 B**。直接给可读文件做 gzip 合计 **12,611 B**。详见[逐文件体积和对照组](https://sloe-debug.github.io/trace/bench/duel/#packages)。
 
 类型检查只需单独的 TypeScript 工具，页面运行时无需安装。下例同时验证普通 JS 和 TS 的编辑器提示。
 

@@ -1,4 +1,4 @@
-import { createTrace, effect, isolate, own } from '../trace.js'
+import { createTrace, effect, isolate, own, raw } from '../trace.js'
 
 // Per target and field, keep one confirmed value followed by outstanding requests.
 const pending = new WeakMap()
@@ -41,8 +41,10 @@ function paint(target, key, map, chain) {
 
 export async function sync(target, patch, send, { signal } = {}) {
   signal?.throwIfAborted()
-  let map = pending.get(target)
-  if (!map) pending.set(target, map = new Map())
+  // A shared record can be represented by different proxies in different stores.
+  const id = raw(target)
+  let map = pending.get(id)
+  if (!map) pending.set(id, map = new Map())
   const controller = new AbortController(), fields = []
   const cancel = Promise.withResolvers()
   let done = false

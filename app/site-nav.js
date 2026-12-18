@@ -1,11 +1,10 @@
 import { html } from '../trace.js'
 
-export function siteNav(active) {
+export function siteNav(active, root = active === 'board' ? './' : '../') {
   const board = active === 'board'
-  const root = board ? './' : '../'
   const current = page => active === page ? 'page' : null
   function adapt(nav) {
-    const small = matchMedia(board ? '(max-width: 960px)' : '(max-width: 540px)')
+    const small = matchMedia(board ? '(max-width: 1080px)' : '(max-width: 680px)')
     const resize = () => nav.toggleAttribute('popover', small.matches)
     resize()
     small.addEventListener('change', resize)
@@ -23,6 +22,7 @@ export function siteNav(active) {
     <nav id="site-links" aria-label="主导航" ref=${adapt}>
       <a href=${root} aria-current=${current('board')}>工作台</a>
       <a href=${root + 'lab/'} aria-current=${current('lab')}>实战示例</a>
+      <a href=${root + 'mesh/'} aria-current=${current('mesh')}>联动沙盘</a>
       <a href=${root + 'play/'} aria-current=${current('play')}>游乐场</a>
       <a href=${root + 'bench/'} aria-current=${current('bench')}>性能测试</a>
     </nav>

@@ -15,6 +15,30 @@ function edit(item, patch) {
   }
 }
 
+test('xref · 通过两个入口并发保存同一字段，共用已确认值并保留本地备注', async () => {
+  for (const reversed of [false, true]) for (const accepted of [false, true]) {
+    const ticket = { title: '初始', memo: '草稿' }
+    const a = store({ items: [ticket] }).items[0]
+    const b = store({ active: ticket }).active
+    const first = edit(a, { title: '第一次' })
+    const second = edit(b, { title: '第二次' })
+    b.memo = '本地已改'
+    const confirm = () => accepted ? first.ok({ title: '第一次已确认' }) : first.fail()
+    if (reversed) {
+      await second.fail()
+      assert.equal(a.title, '第一次')
+      await confirm()
+    } else {
+      await confirm()
+      assert.equal(b.title, '第二次')
+      await second.fail()
+    }
+    assert.equal(a.title, accepted ? '第一次已确认' : '初始')
+    assert.equal(a.memo, '本地已改')
+    assert.equal(subscriptions(), 0)
+  }
+})
+
 test('等待期间先显示新值，失败只回退本次字段，并删除新增字段', async () => {
   const item = store({ title: '甲', info: { count: 1 }, owner: '许宁' })
   const before = history.undoCount

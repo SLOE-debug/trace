@@ -1,4 +1,4 @@
-import { each, html, mount, store, subscriptions } from '../trace.js'
+import { each, effect, html, mount, own, store, subscriptions } from '../trace.js'
 
 function check(value, message) {
   if (!value) throw Error(message)
@@ -57,6 +57,66 @@ async function checkSlots(host) {
   check(clicked === '丙', '注销后仍能点击')
 }
 
+async function checkClear(host) {
+  let s, cleanup = 0
+  const stop = mount(host, () => {
+    s = store({ rows: [1, 2, 3] })
+    return html`<b>保留</b>${each(() => s.rows, x => x, x => {
+      own(() => { cleanup++ })
+      return html`<i>${x}</i><small>项</small>`
+    })}<em>末尾</em>`
+  })
+  try {
+    const head = host.firstElementChild, tail = host.lastElementChild
+    for (let i = 1; i <= 3; i++) {
+      s.rows.length = 0
+      await Promise.resolve()
+      check(host.textContent === '保留末尾' && head === host.firstElementChild &&
+        tail === host.lastElementChild && cleanup === i * 3, '清空列表误删兄弟节点或遗留清理任务')
+      s.rows.push(3, 2, 1)
+      await Promise.resolve()
+      check(host.textContent === '保留3项2项1项末尾', '清空后新行插入了错误的位置')
+    }
+  } finally { stop() }
+  check(cleanup === 12, '根卸载时没有清理重新插入的列表项')
+}
+
+async function nativeRows(host) {
+  let s, clicks = 0, stopped = 0
+  const stop = mount(host, () => {
+    s = store({ rows: [{ id: 1, value: '甲' }, { id: 2, value: '乙' }] })
+    return each(() => s.rows, row => row.id, row => {
+      if (row.template) return html`<i>${() => row.value}</i>`
+      const el = document.createElement('button')
+      const click = () => { clicks++ }
+      el.addEventListener('click', click)
+      own(() => { el.removeEventListener('click', click); stopped++ })
+      effect(() => { el.textContent = row.value })
+      return el
+    })
+  })
+  const [a, b] = host.children
+  try {
+    a.click()
+    s.rows.reverse()
+    s.rows[0].value = '乙改'
+    await Promise.resolve()
+    check(host.firstElementChild === b && host.lastElementChild === a && b.textContent === '乙改', '原生行重排后身份错误')
+    s.rows.pop()
+    await Promise.resolve()
+    a.click()
+    check(!a.isConnected && stopped === 1 && clicks === 1, '移除原生行没有解除监听')
+    for (const template of [true, false, true]) {
+      s.rows[0] = { id: 2, value: '替换', template }
+      await Promise.resolve()
+      check(host.childElementCount === 1 && host.firstElementChild.matches(template ? 'i' : 'button') &&
+        host.textContent === '替换', '同键切换模板与原生行后残留旧节点')
+    }
+    b.click()
+    check(stopped === 3 && clicks === 1, '切换原生行没有清理')
+  } finally { stop() }
+}
+
 export async function checkProjection(report) {
   const before = subscriptions()
   const host = document.createElement('section')
@@ -69,6 +129,10 @@ export async function checkProjection(report) {
     }
     await checkMove(host, false)
     await checkSlots(host)
+    await checkClear(host)
+    report('清空多节点列表后原位回填，保留前后元素并清理已移除的行')
+    await nativeRows(host)
+    report('原生行保留节点、复用订阅，移除和同键切换模板时清理旧事件')
     check(subscriptions() === before, '复用测试的订阅没有释放')
     report('无原子移动时保留节点。按位置交换只重绑两行，事件与订阅指向新数据')
   } finally { host.remove() }

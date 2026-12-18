@@ -13,14 +13,14 @@
 <body>
   <header class="topbar">
     <div data-navigation="bench"></div>
-    <a href="./report/">浏览器实测报告</a>
+    <a href="./duel/">框架对比</a>
   </header>
   <script type="module" src="../app/site-header.js"></script>
   <main>
     <div class="heading">
       <div>
         <h1>列表性能测试</h1>
-        <p>前七项挂载全部行，最后两项只挂载视口附近的行。每项独立运行，结束后自动卸载。</p>
+        <p>使用原生行模板。前七项挂载全部行，最后两项按需挂载。每项测试后自动卸载。</p>
       </div>
       <div class="actions">
         <label><input id="repeat" type="checkbox">每项跑 5 轮，取中位数</label>
@@ -30,6 +30,10 @@
         </button>
       </div>
     </div>
+    <nav class="reports" aria-label="浏览器实测报告">
+      <a href="./duel/">Trace、Vue 3 与 SolidJS 实测</a>
+      <a href="./report/">工作台排序与渲染耗时</a>
+    </nav>
     <section aria-label="测量结果">
       <div class="bar">
         <strong role="status" id="progress">准备就绪</strong>

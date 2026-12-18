@@ -2,6 +2,8 @@
 
 工作台、跑分页和自检页直接用静态服务打开。本目录用于采集浏览器管线和跨框架对照，站点不会加载这里的驱动或对照库。
 
+最新的 [Vue 3 生产版对照与复现步骤](vue/README.md)使用独立的测试环境。下文同时保留早期 SolidJS 和渲染专项的采集方法。
+
 ## 环境
 
 本次使用 Windows 上的 Node 24.13.0、Playwright Core 1.64.1、Chrome 159.0.8154.59 和 Chromium 156.0.8078.4。脚本启动一次性无头实例，1440 × 900、设备像素比 1、中文环境、默认 CPU 速度。关闭脚本时退出对应实例。没有连接个人浏览器配置。下面的示例路径应指向本机已有的外部测试工具。
@@ -19,6 +21,8 @@ $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $driver = 'D:\tools\node_modules\playwright-core\index.mjs'
 node tests/chromium/checks.mjs $chrome $driver
 node tests/chromium/navigation.mjs $chrome $driver
+node tests/chromium/mesh.mjs $chrome $driver
+node tests/chromium/duel.mjs $chrome $driver
 node tests/chromium/play.mjs $chrome $driver
 node tests/chromium/examples.mjs $chrome $driver
 node tests/chromium/storage.mjs $chrome $driver
@@ -28,9 +32,11 @@ node tests/chromium/practical.mjs $chrome $driver
 默认地址为 `http://127.0.0.1:4173/`。将环境变量 `TRACE_BASE` 设为完整站点路径即可复测子目录，包括结尾的目录名。
 
 - `checks.mjs` 运行全部页面检查，再检查多值查询、中文编码、锚点、替换和路由释放。
-- `navigation.mjs` 检查四页互链、九个视口宽度、窄屏菜单与九项跑分，记录失败的网络请求。
+- `navigation.mjs` 检查五页互链、九个视口宽度、窄屏菜单与九项跑分，记录失败的网络请求。
+- `mesh.mjs` 用 Chrome 输入法合成事件、按键和表单操作核对真实页面。主动破坏五处 DOM，检查告警，再重复挂载并清理。
+- `duel.mjs` 对照逐轮读数检查页面的中位数、P95、内存、体积、分布图、CPU 火焰图缩放和关闭后的订阅释放。
 - `play.mjs` 运行四份模板，测试输入合并、缩进、复制、重置与错误恢复。复制测试用内存接收文本，保留系统剪贴板。
-- `examples.mjs` 在浏览器直接加载 README、llms.txt、接入指南的第一个示例模块，验证勾选、改名、撤销和 SVG 滑块。
+- `examples.mjs` 在浏览器直接加载 README、llms.txt、接入指南和绑定指南的第一个示例模块，验证勾选、改名、撤销、SVG 滑块和动态选项。
 - `storage.mjs` 直接在两个标签页中测试 localStorage 和 IndexedDB，包含首次保存、嵌套编辑、重载、损坏存档、失败重试和卸载前最后一次写入。每种存储还会做 5 轮并发保存，另用第三个标签页核对已提交文档。
 - `practical.mjs` 使用实战页的真实按钮验证请求中编辑、断网、乱序到达、独立历史、SVG、错误恢复、焦点、两页同步和前进后退。
 

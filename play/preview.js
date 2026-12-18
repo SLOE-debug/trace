@@ -1,5 +1,5 @@
 // Load local modules once from the site origin. The isolated frame needs no CORS headers.
-const plugins = ['sync', 'form', 'persist', 'router', 'viewport', 'row-window']
+const plugins = ['bind', 'sync', 'form', 'persist', 'router', 'viewport', 'row-window']
 
 export async function read(path) {
   const response = await fetch(new URL(path, import.meta.url))

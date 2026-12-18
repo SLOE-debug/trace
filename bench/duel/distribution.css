@@ -1,0 +1,21 @@
+.distribution h4 { margin: 12px 0 4px }
+.plot { padding: 4px 8px 0 0 }
+.ruler { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; height: 32px }
+.ruler > div { position: relative; height: 24px; background: var(--page); border-radius: 2px }
+.ruler i, .ruler b { display: block; position: absolute }
+.ruler .quartile { height: 100%; background: #DBEAFE }
+.ruler .point {
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--working);
+  opacity: .45;
+}
+.ruler b { height: 100%; width: 2px; margin-left: -1px; background: var(--working); pointer-events: none }
+.axis { display: flex; justify-content: space-between; padding-left: 96px; color: var(--sub) }
+.pairs span { display: block; color: var(--ink) }
+.distribution .rounds { margin-top: 8px; max-height: 232px; overscroll-behavior: contain }
+.rounds th[scope=row] { color: var(--sub) }
+.rounds thead { position: sticky; top: 0 }
+.rounds tbody tr:hover { background: var(--selection) }

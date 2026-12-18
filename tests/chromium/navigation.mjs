@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { base, launch, settle } from './browser.mjs'
 
 const { page, browser, check } = await launch()
-const pages = ['', 'lab/', 'play/', 'bench/']
-const names = ['工作台', '实战示例', '游乐场', '性能测试']
+const pages = ['', 'lab/', 'mesh/', 'play/', 'bench/']
+const names = ['工作台', '实战示例', '联动沙盘', '游乐场', '性能测试']
 const bad = []
 page.setDefaultTimeout(8000)
 page.on('response', response => {
@@ -62,5 +62,5 @@ try {
   assert.equal(await page.locator('#active').innerText(), '0')
   assert.deepEqual(bad, [])
   check()
-  console.log('四页互链、9 种屏宽、窄屏菜单、按需列表、报告、九项跑分通过，无 404 或越出站点的请求', base)
+  console.log(pages.length + ' 页互链、9 种屏宽、窄屏菜单、按需列表、报告、九项跑分通过，无 404 或越出站点的请求', base)
 } finally { await browser.close() }

@@ -47,8 +47,10 @@ export interface TraceContext {
 
 /** 独立的状态登记表、同步事务和撤销栈。origin 用于区分追踪来源。 */
 export function createTrace(origin?: string): TraceContext
-/** 保留原始嵌套类型和只读 getter。只代理普通对象和数组。 */
+/** 保留原始嵌套类型和只读 getter。只代理普通对象和数组。同一个原始对象经不同 store 读写时共享通知。 */
 export function store<T extends object>(initial: T, name?: string): T
+/** 比较不同入口背后的原始对象。直接写入原始对象不会触发响应式更新。 */
+export function raw<T>(value: T): T
 /** 只接受同步工作。网络请求请用 plugins/sync.js。 */
 export function tx<T>(label: string, fn: () => T & (T extends PromiseLike<unknown> ? never : unknown)): T
 export const history: History
@@ -62,7 +64,8 @@ export function effect(fn: () => void | Stop): Stop
 export function selector<T>(read: Read<T>): (value: T) => boolean
 /** 动态值请传箭头函数。ref 使用元素类型，事件使用对应的事件类型。 */
 export function html(parts: TemplateStringsArray, ...values: Binding[]): Template
-export function each<T>(list: Read<Iterable<T>>, key: Key<T>, render: (item: T) => Template): Projection
+/** 键必须唯一。数组可能有空洞或重复值时，可使用 (_, i) => i 进行槽位复用。 */
+export function each<T>(list: Read<Iterable<T>>, key: Key<T>, render: (item: T) => Template | Element): Projection
 export function boundary(render: Read<Child>, fallback: (error: unknown) => Child): Projection
 export function mount(container: Element | DocumentFragment, viewFn: Read<Child>): Stop
 

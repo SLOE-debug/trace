@@ -62,10 +62,20 @@ output[data-error], .failed strong { color: var(--urgent) }
 .total { display: flex; flex-direction: column }
 .preview { margin-top: 24px; padding: 16px; background: var(--page); border-radius: 8px; min-height: 92px }
 .preview.failed { background: var(--urgent-bg) }
+#bindings { grid-column: 1 / -1 }
+#bindings .heading { gap: 8px; flex-wrap: wrap }
+.bind-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 16px }
+.linked-preview { min-width: 0; border-left: var(--stroke); padding-left: 24px }
+.linked-preview .note { margin-top: 16px }
+.linked-preview .note:first-child { margin-top: 0 }
+.tag-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+#bindings .actions { gap: 8px }
 
 @media (max-width: 900px) {
   main { width: min(600px, 100% - 32px) }
   #examples { grid-template-columns: 1fr }
+  .bind-panes { grid-template-columns: minmax(0, 1fr) }
+  .linked-preview { border-left: 0; padding: 16px 0 0; border-top: var(--stroke) }
 }
 @media (max-width: 520px) {
   main { padding: 24px 0 }

@@ -43,13 +43,13 @@ export function save(name, data, compress = false) {
   writeFileSync(path, compress ? gzipSync(JSON.stringify(data)) : JSON.stringify(data, null, 2))
 }
 
-export async function capture({ cdp, page, check }, name, exercise) {
+export async function capture({ cdp, page, check }, name, exercise, extraCategories = []) {
   const events = []
   const collect = packet => events.push(...packet.value)
   const done = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve))
   cdp.on('Tracing.dataCollected', collect)
   await cdp.send('Tracing.start', {
-    categories: 'devtools.timeline,disabled-by-default-devtools.timeline.frame,blink.user_timing',
+    categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'blink.user_timing', ...extraCategories].join(','),
     transferMode: 'ReportEvents'
   })
   try {

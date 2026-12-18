@@ -6,8 +6,10 @@ import { gzipSync } from 'node:zlib'
 if (!process.argv[2]) throw Error('请传入独立测量工具 Terser 的 main.js 路径')
 const { minify } = await import(pathToFileURL(process.argv[2]))
 const root = new URL('../', import.meta.url)
+const preferred = 3891, hard = 4096
 const limits = {
-  'trace.js': 3891,
+  'trace.js': process.argv.includes('--hard') ? hard : preferred,
+  'plugins/bind.js': 1536,
   'plugins/sync.js': 1023,
   'plugins/persist.js': 1023,
   'plugins/form.js': 1023,
@@ -20,5 +22,7 @@ for (const [file, limit] of Object.entries(limits)) {
   const { code } = await minify(source, { module: true })
   const bytes = gzipSync(code, { level: 9 }).length
   console.log(file.padEnd(22), bytes, '/', limit, 'B')
+  if (file === 'trace.js' && bytes > preferred)
+    console.warn('内核超出 3.8 KiB 目标', bytes - preferred, 'B，距 4 KiB 硬上限余', hard - bytes, 'B')
   if (bytes > limit) process.exitCode = 1
 }

@@ -1,0 +1,57 @@
+.show-flame {
+  margin-top: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--working);
+}
+.show-flame:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px }
+.flame {
+  width: min(1120px, 100% - 24px);
+  max-height: 90dvh;
+  padding: 0;
+  color: var(--ink);
+  border: var(--stroke);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.flame::backdrop { background: rgb(24 24 27 / 18%) }
+.flame .controls { gap: 8px }
+.flame .switch { margin-right: auto }
+.flame p { margin: 12px 16px 8px }
+.flame output {
+  display: block;
+  margin-inline: 16px;
+  font: 12px/20px var(--fixed);
+  overflow-wrap: anywhere;
+  min-height: 40px;
+}
+.flame-scroll { max-height: 54dvh; overflow: auto; margin: 0 16px 16px; overscroll-behavior: contain }
+.flame-tree { position: relative }
+.flame-tree button {
+  position: absolute;
+  overflow: hidden;
+  display: block;
+  font: 11px/20px var(--fixed);
+  text-indent: 4px;
+  text-align: left;
+  text-overflow: ellipsis;
+  height: 22px;
+  color: var(--working);
+  background: #DBEAFE;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 .5px var(--paper);
+}
+.flame-tree button[data-leaf] { color: var(--ink); background: var(--pending-bg) }
+.flame-tree button:is(:hover, :focus-visible) {
+  background: var(--blue);
+  color: var(--paper);
+  outline-offset: -2px;
+}
+@media (max-width: 680px) {
+  .flame .controls { padding: 8px }
+  .flame .switch button { padding-inline: 4px }
+  .flame h2 { font-size: 13px }
+  .flame :is(output, p, .flame-scroll) { margin-inline: 8px }
+  .flame-tree { min-width: 680px }
+}

@@ -12,6 +12,9 @@ results/
 *.log
 *.zip
 *.tar.gz
+*.cpuprofile
+*.heapsnapshot
+*.json.gz
 *.pem
 *.key
 *.local
